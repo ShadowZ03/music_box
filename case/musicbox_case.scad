@@ -1,25 +1,31 @@
 // Music Box case: 1950s tabletop radio (concept A)
-// Units: mm. Sized for a Prusa MINI+ (180 x 180 x 180 bed): the 300 mm cabinet
-// is printed as two halves that screw and glue together.
+// Units: mm. Sized for a Prusa MINI+ (180 x 180 x 180 bed). To keep every print
+// under ~12 h, the cabinet is cut into 4 pieces: left/right halves, each split
+// into a front and a rear section. A lip on each front section slides into its
+// rear section; the halves screw and glue together.
 //
-// Export one part:  openscad -D 'part="cabinet_left"' -o cabinet_left.stl musicbox_case.scad
+// Export one part:  openscad -D 'part="cabinet_front_left"' -o cabinet_front_left.stl musicbox_case.scad
 // or run ./export.sh to export them all, already turned for printing.
 //
 // Values marked MEASURE are placeholders: check them against your parts
 // before printing.
 
-part = "assembly"; // [assembly, exploded, cabinet_left, cabinet_right, back_left, back_right, grille_panel, dial_plate, bezel, knob, knob_ring, nameplate, foot, screen_clamp]
+part = "assembly"; // [assembly, exploded, cabinet_front_left, cabinet_front_right, cabinet_rear_left, cabinet_rear_right, back_left, back_right, grille_panel, dial_plate, bezel, knob, knob_ring, nameplate, foot, screen_clamp]
 print_ready = false; // true = turn the part flat-side-down for printing
 
 /* [Cabinet] */
 W = 300;          // width
 H = 170;          // height (without feet)
-D = 120;          // depth
+D = 110;          // depth
 R = 28;           // front corner radius
-wall = 4;         // top/bottom/side walls
+wall = 3;         // top/bottom/side walls
 front_t = 5;      // front wall
 pocket_d = 2.5;   // depth of the pockets the front panels sit in
-split_x = W / 2;  // where the two halves meet
+split_x = W / 2;  // where the left and right halves meet
+split_y = 45;     // where the front and rear sections meet
+lip_h = 6;        // alignment lip on the front sections
+lip_t = 1.6;
+lip_gap = 0.2;
 fit = 0.3;        // clearance for parts that drop into pockets
 
 /* [Front panels] */
@@ -69,7 +75,7 @@ usbc_w = 12.5;        // panel-mount USB-C extension: MEASURE
 usbc_h = 6.5;
 usbc_screw_spacing = 0;   // 0 = no screw holes
 jack_d = 6.2;         // headphone jack thread (left side wall)
-jack_y = 45;
+jack_y = 28;
 jack_z = 40;
 pi_holes = [58, 23];  // Pi Zero mounting holes
 pi_center = [215, 100];
@@ -247,6 +253,26 @@ module cabinet_half(side) {
     joiner_blocks(side);
 }
 
+// section: 0 = front (with alignment lip), 1 = rear
+module cabinet_piece(side, section) {
+    intersection() {
+        cabinet_half(side);
+        translate([-1, section == 0 ? -1 : split_y, -1]) cube([W + 2, section == 0 ? split_y + 1 : D, H + 2]);
+    }
+    if (section == 0)
+        intersection() {
+            difference() {
+                union() {
+                    prism(split_y - 3, split_y, wall - 0.5);  // collar bonded to the wall
+                    prism(split_y - EPS, split_y + lip_h, wall + lip_gap);
+                }
+                prism(split_y - 4, split_y + lip_h + 1, wall + lip_gap + lip_t);
+            }
+            translate([side < 0 ? -1 : split_x + lip_gap, -1, -1])
+                cube([split_x - lip_gap + 1, D + 2, H + 2]);
+        }
+}
+
 // ----------------------------------------------------------- back panels
 module back_panel(side) {
     gap = 0.25;
@@ -413,10 +439,10 @@ module stand_ins() {
 // ----------------------------------------------------------- assembly
 module assembly(explode = 0) {
     e = explode;
-    color(WOOD) translate([-e, 0, 0]) cabinet_half(-1);
-    color(WOOD) translate([e, 0, 0]) cabinet_half(1);
-    color(WOOD) translate([-e, 2 * e, 0]) back_panel(-1);
-    color(WOOD) translate([e, 2 * e, 0]) back_panel(1);
+    for (side = [-1, 1], section = [0, 1])
+        color(WOOD) translate([side * e, section * e, 0]) cabinet_piece(side, section);
+    color(WOOD) translate([-e, 2.5 * e, 0]) back_panel(-1);
+    color(WOOD) translate([e, 2.5 * e, 0]) back_panel(1);
     translate([-e, -e, 0]) {
         color(GOLD) place_front(grille_x, panel_z) grille_panel();
         color(GOLD) place_front(grille_cx, panel_z + 16, pocket_d - panel_t - 1.5 - e / 2) nameplate();
@@ -444,8 +470,11 @@ module print_turn(r = [0, 0, 0]) {
 if (part == "assembly") assembly(0);
 else if (part == "exploded") assembly(40);
 // Cabinet halves print front-face-down; back panels print outside-face-down.
-else if (part == "cabinet_left") print_turn([90, 0, 0]) cabinet_half(-1);
-else if (part == "cabinet_right") print_turn([90, 0, 0]) translate([-split_x, 0, 0]) cabinet_half(1);
+// Front sections print front-face down; rear sections print with the cut face down.
+else if (part == "cabinet_front_left") print_turn([90, 0, 0]) cabinet_piece(-1, 0);
+else if (part == "cabinet_front_right") print_turn([90, 0, 0]) translate([-split_x, 0, 0]) cabinet_piece(1, 0);
+else if (part == "cabinet_rear_left") print_turn([90, 0, 0]) translate([0, -split_y, 0]) cabinet_piece(-1, 1);
+else if (part == "cabinet_rear_right") print_turn([90, 0, 0]) translate([-split_x, -split_y, 0]) cabinet_piece(1, 1);
 else if (part == "back_left") print_turn([-90, 0, 0]) translate([0, -D, 0]) back_panel(-1);
 else if (part == "back_right") print_turn([-90, 0, 0]) translate([-split_x, -D, 0]) back_panel(1);
 // Flat parts: grille prints back-down; plate, bezel, nameplate, knob as modelled.

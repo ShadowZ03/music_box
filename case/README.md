@@ -1,8 +1,10 @@
 # Case: 1950s tabletop radio
 
 A parametric OpenSCAD model (`musicbox_case.scad`) sized for a **Prusa MINI+**
-(180 × 180 × 180 mm bed). The cabinet is about **300 × 170 × 120 mm**. It is too
-wide for the bed, so it prints as two halves that are glued and screwed together.
+(180 × 180 × 180 mm bed). The cabinet is about **300 × 170 × 110 mm**. It is cut
+into **4 pieces** (left/right, each with a front and a rear section) so that
+**no print takes longer than about 9 hours**. A lip on each front section slides
+into its rear section for alignment, and everything is glued and screwed together.
 
 > **Version 0.1 draft.** Sizes marked `MEASURE` in the `.scad` file are placeholders.
 > Measure your screen, speakers, jack and USB-C extension, update the values, and
@@ -13,20 +15,27 @@ wide for the bed, so it prints as two halves that are glued and screwed together
 
 ## Parts
 
-| STL | Qty | Filament | Print notes (all support-free) |
-|---|---|---|---|
-| `cabinet_left` / `cabinet_right` | 1 each | Wood PLA (or PLA, then stain) | Front face down on the smooth sheet. 3 perimeters, 15 % infill, 5 mm brim. About 10–14 h each |
-| `back_left` / `back_right` | 1 each | Wood PLA | Outside face down |
-| `grille_panel` | 1 | Gold silk PLA | Back face down |
-| `dial_plate` | 1 | Cream / ivory PLA | Already flipped: front face down for a smooth face |
-| `bezel` | 1 | Gold silk PLA | |
-| `nameplate` | 1 | Gold silk PLA | Change `name_text` to your kid's name. Paint the letters, or swap filament at the text layer |
-| `knob` | 2 | Dark brown PLA | |
-| `knob_ring` | 2 | Gold silk PLA | |
-| `foot` | 4 | Dark brown PLA | Glue under the corners |
-| `screen_clamp` | 4 | Any | |
+Print times were measured by slicing each STL in PrusaSlicer with the stock
+**Original Prusa MINI & MINI+ / 0.20mm QUALITY / Prusament PLA** profile
+(2 perimeters, 15 % gyroid infill). Wood-fill or silk filament may print a bit slower.
 
-Use 0.2 mm layers for the big parts and 0.15 mm for the knobs and nameplate.
+| STL | Qty | Filament | Time each | Print notes (all support-free) |
+|---|---|---|---|---|
+| `cabinet_front_left` | 1 | Wood PLA (or PLA, then stain) | 8 h 41 m | Front face down on the smooth sheet. 5 mm brim |
+| `cabinet_front_right` | 1 | Wood PLA | 8 h 03 m | Front face down. 5 mm brim |
+| `cabinet_rear_left` / `cabinet_rear_right` | 1 each | Wood PLA | 6 h 42 m | Cut face down (as exported). 5 mm brim |
+| `back_left` / `back_right` | 1 each | Wood PLA | 3 h 50 m | Outside face down |
+| `grille_panel` | 1 | Gold silk PLA | 1 h 52 m | Back face down |
+| `dial_plate` | 1 | Cream / ivory PLA | 1 h 24 m | Already flipped: front face down for a smooth face |
+| `bezel` | 1 | Gold silk PLA | 20 m | |
+| `nameplate` | 1 | Gold silk PLA | 12 m | Change `name_text` to your kid's name. Paint the letters, or swap filament at the text layer |
+| `knob` | 2 | Dark brown PLA | 27 m | |
+| `knob_ring` | 2 | Gold silk PLA | 3 m | |
+| `foot` | 4 | Dark brown PLA | 11 m | Glue under the corners |
+| `screen_clamp` | 4 | Any | 3 m | |
+
+The total is about **43 hours** of printing and roughly **580 g** of filament, about
+500 g of it wood-coloured (one 1 kg spool is plenty).
 
 ## Hardware
 
@@ -46,7 +55,7 @@ stronger threads, widen the holes for heat-set inserts (`screw_pilot`).
 ## Assembly
 
 1. Glue the cloth behind the grille panel. Glue the grille panel into the left pocket and the nameplate onto the grille.
-2. Join the halves: glue the seam (CA glue or epoxy), then fit 5 × M3 × 16 screws through the joining posts from the left half.
+2. Glue each front section to its rear section: the lip slides inside, so use epoxy or CA glue around it and tape the pieces while it sets. Then glue the left and right halves together and fit 5 × M3 × 16 screws through the joining posts from the left half.
 3. Mount the speakers behind their holes with washers and screws. Mount the headphone jack through the left side wall with its nut.
 4. Glue the dial plate into the right pocket and the bezel around the window. Fit the encoders through the knob holes with their nuts, then the rings and knobs.
 5. Lay the screen face-down against the window and hold it with the 4 clamps.

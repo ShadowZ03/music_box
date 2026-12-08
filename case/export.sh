@@ -3,7 +3,7 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 mkdir -p stl
-parts=(cabinet_left cabinet_right back_left back_right grille_panel dial_plate bezel
+parts=(cabinet_front_left cabinet_front_right cabinet_rear_left cabinet_rear_right back_left back_right grille_panel dial_plate bezel
        knob knob_ring nameplate foot screen_clamp)
 for p in "${parts[@]}"; do
     echo "==> $p"
