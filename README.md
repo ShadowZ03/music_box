@@ -88,7 +88,9 @@ screen.
 
 ## Case
 
-Vintage-radio case ideas are in [docs/case-concepts.svg](docs/case-concepts.svg). Case design comes after the electronics are working.
+A 1950s tabletop-radio case for 3D printing (Prusa MINI+) is in [case/](case/README.md). The original concept sketches are in [docs/case-concepts.svg](docs/case-concepts.svg).
+
+![Case render](case/renders/front.png)
 
 ## Setting up the Pi
 
