@@ -1,0 +1,5 @@
+# For working on the music box on a PC (the Pi installs its own via deploy/install.sh)
+pygame>=2.1
+mutagen>=1.45
+pytest
+ruff

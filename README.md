@@ -161,13 +161,13 @@ sudo systemctl restart musicbox
 ## Testing on a PC
 
 ```bash
-python -m venv .venv && .venv/bin/pip install pygame mutagen pytest ruff
+python -m venv .venv && .venv/bin/pip install -r requirements-dev.txt
 ```
 ```bash
 .venv/bin/python -m musicbox --windowed --music /path/to/some/mp3s
 ```
 
-The mouse works like touch. Keyboard: space = play/pause, ←/→ = previous/next,
+In VS Code, press **F5** ("Music Box (window)") instead. The mouse works like touch. Keyboard: space = play/pause, ←/→ = previous/next,
 ↑/↓ = volume, S = shuffle, A = test the alarm, Esc = quit.
 
 ```bash
