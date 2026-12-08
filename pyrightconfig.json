@@ -1,5 +1,5 @@
 {
-  "include": ["code.py"],
+  "include": ["musicbox", "tests"],
   "venvPath": ".",
   "venv": ".venv",
   "pythonVersion": "3.11",

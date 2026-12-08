@@ -1,0 +1,14 @@
+{
+  "_comment": "Copied to ~/.config/musicbox/config.json. Delete any line to use the default.",
+  "music_dirs": ["~/Music"],
+  "max_volume": 0.7,
+  "volume_steps": 10,
+  "start_volume_step": 5,
+  "screen_timeout_s": 60,
+  "screen_off_cmd": "",
+  "screen_on_cmd": "",
+  "autoplay_on_boot": false,
+  "repeat_queue": true,
+  "alarm_ramp_s": 30,
+  "parent_hold_s": 2.0
+}

@@ -1,0 +1,17 @@
+[Unit]
+Description=Music Box
+After=sound.target pisugar-server.service
+Wants=pisugar-server.service
+
+[Service]
+User=@USER@
+WorkingDirectory=@REPO@
+ExecStart=/usr/bin/python3 -m musicbox
+Environment=SDL_VIDEODRIVER=kmsdrm
+SupplementaryGroups=video render input audio
+Restart=always
+RestartSec=3
+TimeoutStopSec=5
+
+[Install]
+WantedBy=multi-user.target
