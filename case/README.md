@@ -9,6 +9,8 @@ wide for the bed, so it prints as two halves that are glued and screwed together
 > re-export before printing the big parts. **Print `dial_plate` first** as a cheap
 > fit test for the screen window and knob holes.
 
+![Exploded view](renders/exploded.png)
+
 ## Parts
 
 | STL | Qty | Filament | Print notes (all support-free) |
@@ -63,8 +65,6 @@ the top of the file. Set `part = "assembly"` or `"exploded"` to preview. Then ru
 It writes print-ready STLs to `stl/`.
 
 ## Still to decide
-
-![Exploded view](renders/exploded.png)
 
 - **Left knob:** power. Wiring a panel button to the PiSugar's power button needs
   checking on the real board. Until then the left knob can be decoration.
