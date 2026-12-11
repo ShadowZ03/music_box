@@ -1,0 +1,22 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Music Box (window)",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "musicbox",
+      "args": ["--windowed", "--music", "${input:musicFolder}", "-v"],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal"
+    }
+  ],
+  "inputs": [
+    {
+      "id": "musicFolder",
+      "type": "promptString",
+      "description": "Folder with some MP3s (one sub-folder per album)",
+      "default": "${userHome}/Music"
+    }
+  ]
+}

@@ -1,0 +1,134 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 900" width="1400" height="900" font-family="Georgia, 'Times New Roman', serif">
+  <defs>
+    <linearGradient id="wood" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#9a6234"/>
+      <stop offset="0.5" stop-color="#7a4520"/>
+      <stop offset="1" stop-color="#5b3116"/>
+    </linearGradient>
+    <pattern id="grain" width="60" height="14" patternUnits="userSpaceOnUse">
+      <path d="M0,7 C15,3 30,11 60,6" stroke="#4a2810" stroke-opacity="0.25" fill="none" stroke-width="1.5"/>
+    </pattern>
+    <pattern id="cloth" width="6" height="6" patternUnits="userSpaceOnUse">
+      <rect width="6" height="6" fill="#c8b487"/>
+      <path d="M0,0 L6,6 M6,0 L0,6" stroke="#a8935f" stroke-width="1"/>
+    </pattern>
+    <linearGradient id="brass" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f1d98a"/>
+      <stop offset="0.5" stop-color="#c9a24a"/>
+      <stop offset="1" stop-color="#8f6d24"/>
+    </linearGradient>
+    <radialGradient id="knob" cx="0.4" cy="0.35" r="0.7">
+      <stop offset="0" stop-color="#5a3a22"/>
+      <stop offset="1" stop-color="#20140b"/>
+    </radialGradient>
+    <clipPath id="arch">
+      <path d="M885,430 V320 A135,125 0 0 1 1155,320 V430 Z"/>
+    </clipPath>
+    <style>
+      .h{font-size:34px;font-weight:bold;fill:#3b2412}
+      .c{font-size:24px;font-weight:bold;fill:#3b2412}
+      .b{font-size:17px;fill:#3b2412;font-family:Helvetica, Arial, sans-serif}
+      .d{font-size:15px;fill:#6b4a2a;font-family:Helvetica, Arial, sans-serif}
+      .lbl{font-size:11px;fill:#5b3116;letter-spacing:2px;font-family:Helvetica, Arial, sans-serif;font-weight:bold}
+      .ui{fill:#ffb03b}
+    </style>
+  </defs>
+  <rect width="1400" height="900" fill="#f6f1e7"/>
+  <text x="40" y="58" class="h">Case Concepts: Vintage Radio</text>
+  <text x="40" y="88" class="b">Front views, roughly to scale. The 5" screen becomes the radio's glowing "tuning dial" window.</text>
+
+  <!-- ================= A: 1950s tabletop ================= -->
+  <g>
+    <rect x="80" y="170" width="580" height="340" rx="46" fill="url(#wood)" stroke="#3b2412" stroke-width="3"/>
+    <rect x="80" y="170" width="580" height="340" rx="46" fill="url(#grain)"/>
+    <rect x="105" y="195" width="530" height="290" rx="28" fill="#efe2c2" stroke="#8f6d24" stroke-width="4"/>
+    <!-- grille -->
+    <rect x="130" y="218" width="230" height="244" rx="18" fill="url(#cloth)" stroke="#8f6d24" stroke-width="3"/>
+    <g fill="url(#brass)" stroke="#6e521a" stroke-width="1">
+      <rect x="150" y="222" width="10" height="236" rx="4"/>
+      <rect x="182" y="222" width="10" height="236" rx="4"/>
+      <rect x="214" y="222" width="10" height="236" rx="4"/>
+      <rect x="246" y="222" width="10" height="236" rx="4"/>
+      <rect x="278" y="222" width="10" height="236" rx="4"/>
+      <rect x="310" y="222" width="10" height="236" rx="4"/>
+      <rect x="342" y="222" width="10" height="236" rx="4"/>
+    </g>
+    <rect x="195" y="418" width="100" height="28" rx="14" fill="url(#brass)" stroke="#6e521a"/>
+    <text x="245" y="438" font-size="17" font-style="italic" font-weight="bold" fill="#3b2412" text-anchor="middle">Melody</text>
+    <!-- screen as dial window -->
+    <rect x="385" y="218" width="235" height="150" rx="14" fill="url(#brass)" stroke="#6e521a" stroke-width="2"/>
+    <rect x="395" y="228" width="215" height="130" rx="6" fill="#1b1a26"/>
+    <rect x="405" y="240" width="70" height="70" rx="3" fill="#d1495b"/>
+    <rect x="486" y="246" width="110" height="9" rx="4" class="ui"/>
+    <rect x="486" y="264" width="80" height="7" rx="3" fill="#eee"/>
+    <circle cx="540" cy="300" r="16" class="ui"/>
+    <rect x="405" y="330" width="190" height="6" rx="3" fill="#3a3a55"/>
+    <rect x="405" y="330" width="80" height="6" rx="3" class="ui"/>
+    <!-- knobs -->
+    <circle cx="440" cy="425" r="31" fill="url(#brass)"/>
+    <circle cx="440" cy="425" r="25" fill="url(#knob)"/>
+    <line x1="440" y1="404" x2="440" y2="414" stroke="#f1d98a" stroke-width="3"/>
+    <circle cx="565" cy="425" r="31" fill="url(#brass)"/>
+    <circle cx="565" cy="425" r="25" fill="url(#knob)"/>
+    <line x1="565" y1="404" x2="565" y2="414" stroke="#f1d98a" stroke-width="3"/>
+    <text x="440" y="472" class="lbl" text-anchor="middle">ON · OFF</text>
+    <text x="565" y="472" class="lbl" text-anchor="middle">VOLUME</text>
+    <!-- feet -->
+    <rect x="135" y="508" width="70" height="14" rx="5" fill="#3b2412"/>
+    <rect x="535" y="508" width="70" height="14" rx="5" fill="#3b2412"/>
+    <!-- dims -->
+    <path d="M80,548 H660 M80,540 V556 M660,540 V556" stroke="#6b4a2a" stroke-width="1.5"/>
+    <text x="370" y="572" class="d" text-anchor="middle">≈ 300 mm wide</text>
+    <path d="M685,170 V510 M677,170 H693 M677,510 H693" stroke="#6b4a2a" stroke-width="1.5"/>
+    <text x="695" y="345" class="d">≈ 175 mm</text>
+    <text x="40" y="625" class="c">A · 1950s Tabletop</text>
+    <text x="40" y="655" class="b">• Wide stereo grille: room for 2 speakers spaced apart</text>
+    <text x="40" y="680" class="b">• Screen sits in a brass "dial window" frame</text>
+    <text x="40" y="705" class="b">• Left knob = power button, right knob = volume (optional)</text>
+    <text x="40" y="730" class="b">• Low and stable on a shelf, hard to knock over</text>
+    <text x="40" y="755" class="b">• ≈ 300 × 175 × 120 mm, printed in 2–3 parts</text>
+  </g>
+
+  <!-- ================= B: 1930s cathedral ================= -->
+  <g>
+    <rect x="822" y="640" width="396" height="24" rx="6" fill="#3b2412"/>
+    <path d="M840,645 V310 A180,170 0 0 1 1200,310 V645 Z" fill="url(#wood)" stroke="#3b2412" stroke-width="3"/>
+    <path d="M840,645 V310 A180,170 0 0 1 1200,310 V645 Z" fill="url(#grain)"/>
+    <!-- arch grille -->
+    <path d="M870,440 V318 A150,140 0 0 1 1170,318 V440 Z" fill="url(#brass)" stroke="#6e521a" stroke-width="2"/>
+    <path d="M885,430 V320 A135,125 0 0 1 1155,320 V430 Z" fill="url(#cloth)"/>
+    <g clip-path="url(#arch)" fill="#6a3b1a" stroke="#3b2412" stroke-width="1">
+      <rect x="905" y="180" width="12" height="260" rx="5"/>
+      <rect x="942" y="180" width="12" height="260" rx="5"/>
+      <rect x="979" y="180" width="12" height="260" rx="5"/>
+      <rect x="1014" y="180" width="12" height="260" rx="5"/>
+      <rect x="1049" y="180" width="12" height="260" rx="5"/>
+      <rect x="1086" y="180" width="12" height="260" rx="5"/>
+      <rect x="1123" y="180" width="12" height="260" rx="5"/>
+    </g>
+    <!-- screen -->
+    <rect x="905" y="458" width="230" height="140" rx="14" fill="url(#brass)" stroke="#6e521a" stroke-width="2"/>
+    <rect x="915" y="468" width="210" height="120" rx="6" fill="#1b1a26"/>
+    <rect x="925" y="478" width="62" height="62" rx="3" fill="#2a9d8f"/>
+    <rect x="998" y="484" width="110" height="9" rx="4" class="ui"/>
+    <rect x="998" y="502" width="80" height="7" rx="3" fill="#eee"/>
+    <circle cx="1050" cy="530" r="14" class="ui"/>
+    <rect x="925" y="562" width="190" height="6" rx="3" fill="#3a3a55"/>
+    <rect x="925" y="562" width="120" height="6" rx="3" class="ui"/>
+    <!-- knobs -->
+    <circle cx="960" cy="618" r="20" fill="url(#brass)"/>
+    <circle cx="960" cy="618" r="15" fill="url(#knob)"/>
+    <circle cx="1080" cy="618" r="20" fill="url(#brass)"/>
+    <circle cx="1080" cy="618" r="15" fill="url(#knob)"/>
+    <!-- dims -->
+    <path d="M840,690 H1200 M840,682 V698 M1200,682 V698" stroke="#6b4a2a" stroke-width="1.5"/>
+    <text x="1020" y="714" class="d" text-anchor="middle">≈ 200 mm wide</text>
+    <path d="M1235,140 V664 M1227,140 H1243 M1227,664 H1243" stroke="#6b4a2a" stroke-width="1.5"/>
+    <text x="1245" y="405" class="d">≈ 290 mm</text>
+    <text x="760" y="760" class="c">B · 1930s Cathedral</text>
+    <text x="760" y="790" class="b">• Iconic arched "old radio" look, very charming for a kid</text>
+    <text x="760" y="815" class="b">• Speakers fire through the arch, screen below</text>
+    <text x="760" y="840" class="b">• Taller and narrower; fits a nightstand, a bit tippier</text>
+    <text x="760" y="865" class="b">• ≈ 200 × 290 × 130 mm, printed in 3–4 parts</text>
+  </g>
+</svg>

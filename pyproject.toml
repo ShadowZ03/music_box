@@ -1,2 +1,21 @@
+[project]
+name = "musicbox"
+version = "0.2.0"
+description = "Kid-friendly touch-screen music box for Raspberry Pi"
+requires-python = ">=3.11"
+dependencies = ["pygame>=2.1", "mutagen>=1.45"]
+
+[project.optional-dependencies]
+dev = ["pytest", "ruff", "pyright"]
+
 [tool.ruff]
 line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff.lint.per-file-ignores]
+"docs/*.py" = ["E501"]
