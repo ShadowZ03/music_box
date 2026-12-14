@@ -11,7 +11,9 @@ CONFIG_TXT=/boot/firmware/config.txt
 
 echo "==> Installing packages"
 apt-get update
-apt-get install -y python3-pygame python3-mutagen
+# EGL/GBM: pygame draws via kmsdrm, which Pi OS Lite lacks by default
+apt-get install -y python3-pygame python3-mutagen \
+    libegl1 libegl-mesa0 libgles2 libgbm1 libgl1-mesa-dri
 
 echo "==> Configuring audio in $CONFIG_TXT (backup: $CONFIG_TXT.musicbox.bak)"
 cp -n "$CONFIG_TXT" "$CONFIG_TXT.musicbox.bak"
