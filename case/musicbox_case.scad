@@ -1,7 +1,7 @@
 // Music Box case: 1950s tabletop radio (concept A)
 // Units: mm. Sized for a Prusa MINI+ (180 x 180 x 180 bed). To keep every print
 // under 2 hours, the cabinet is cut into a grid: 4 columns (left to right) x
-// 4 depth slices (front to back). Pads inside the walls carry 4 mm pegs that
+// 5 depth slices (front to back). Pads inside the walls carry 4 mm pegs that
 // line the pieces up; the pegs and seams are glued. The back is 4 screwed panels.
 //
 // Export one part:  openscad -D 'part="cab_1_1"' -o cab_1_1.stl musicbox_case.scad
@@ -10,7 +10,7 @@
 // Values marked MEASURE are placeholders: check them against your parts
 // before printing.
 
-part = "assembly"; // [assembly, exploded, cab_1_1, cab_1_2, cab_1_3, cab_1_4, cab_2_1, cab_2_2, cab_2_3, cab_2_4, cab_3_1, cab_3_2, cab_3_3, cab_3_4, cab_4_1, cab_4_2, cab_4_3, cab_4_4, back_1, back_2, back_3, back_4, peg, grille_panel, dial_plate, bezel, knob, knob_ring, nameplate, foot, screen_clamp]
+part = "assembly"; // [assembly, exploded, cab_1_1, cab_1_2, cab_1_3, cab_1_4, cab_1_5, cab_2_1, cab_2_2, cab_2_3, cab_2_4, cab_2_5, cab_3_1, cab_3_2, cab_3_3, cab_3_4, cab_3_5, cab_4_1, cab_4_2, cab_4_3, cab_4_4, cab_4_5, back_1, back_2, back_3, back_4, peg, grille_panel, dial_plate, bezel, knob, knob_ring, nameplate, foot, screen_clamp]
 print_ready = false; // true = turn the part flat-side-down for printing
 
 /* [Cabinet] */
@@ -19,13 +19,13 @@ H = 170;          // height (without feet)
 D = 110;          // depth
 R = 28;           // front corner radius
 wall = 3;         // top/bottom/side walls
-front_t = 5;      // front wall
+front_t = 4;      // front wall
 pocket_d = 2.5;   // depth of the pockets the front panels sit in
 fit = 0.3;        // clearance for parts that drop into pockets
 
 /* [Cutting into pieces] */
 xcuts = [78, 150, 222];   // column seams (78 and 222 hide behind the front panels)
-ycuts = [22, 50, 80];     // depth seams, front to back
+ycuts = [10, 34, 58, 82]; // depth seams, front to back
 pad_t = 6;                // joint pads stand this far in from the wall
 pad_len = 10;             // pad length each side of a depth seam
 pad_w = 10;               // width of a pad on a depth seam
