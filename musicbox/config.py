@@ -29,6 +29,9 @@ class Config:
     width: int = 800
     height: int = 480
     fullscreen: bool = True
+    # Draw to this framebuffer (e.g. /dev/fb0) instead of using the GPU. The
+    # MUSICBOX_FRAMEBUFFER environment variable (set by the service) overrides it.
+    framebuffer: str = ""
     screen_timeout_s: int = 60  # 0 = never blank
     # Optional shell commands to turn the backlight off/on (screen-specific).
     screen_off_cmd: str = ""
