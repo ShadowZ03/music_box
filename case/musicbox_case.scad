@@ -243,7 +243,7 @@ module peg_holes() {
             rotate([0, 90, 0]) cylinder(d = peg_hole_d, h = hl);
 }
 
-// Behind the grille: open the wall, keeping a ledge, two speaker rings and a bar.
+// Behind the grille: open the wall, keeping a ledge, two speaker rings and bars.
 module grille_opening() {
     difference() {
         translate([grille_x + grille_ledge, -1, panel_z + grille_ledge])
@@ -251,6 +251,7 @@ module grille_opening() {
         for (s = [-1, 1]) {
             ycyl(grille_cx + s * spk_spacing / 2, -2, spk_z, spk_hole_d + 2 * spk_ring_w, front_t + 4);
             translate([grille_cx - panel_w / 2, -2, spk_z - 4]) cube([panel_w, front_t + 4, 8]);
+            translate([grille_cx + s * spk_spacing / 2 - 4, -2, panel_z]) cube([8, front_t + 4, panel_h]);
         }
     }
 }
