@@ -51,21 +51,21 @@ panel_t = pocket_d;           // panels sit flush with the front
 grille_x = 13;                // left edge of grille panel
 dial_x = W - 13 - panel_w;    // left edge of dial plate
 
-/* [Screen: MEASURE] */
-scr_w = 121;      // LCD module outer width (glass + metal frame)
-scr_h = 78;       // LCD module outer height
-scr_t = 6;        // LCD module edge thickness (clamped part)
-view_w = 110;     // visible picture width
-view_h = 66;      // visible picture height
+/* [Screen: measured, except scr_t] */
+scr_w = 120.8;    // LCD glass outer width
+scr_h = 76.2;     // LCD glass outer height
+scr_t = 6;        // MEASURE: glass front to the back of the board edge (clamped part)
+view_w = 108.94;  // visible picture width
+view_h = 66.05;   // visible picture height
 view_dx = 0;      // picture centre offset from module centre (+ = right)
-view_dz = 0;      // picture centre offset from module centre (+ = up)
+view_dz = 1.85;   // picture centre offset from module centre (+ = up): 2.88 top / 6.57 bottom border
 win_top = 12;     // dial plate top edge to window top
 win_chamfer = 1.5;
 bezel_border = 5;
 bezel_t = 2.5;
 
-/* [Knobs: MEASURE] */
-knob_hole_d = 7.4;    // M7 bushing: KY-040 / EC11 encoder or 7 mm push button
+/* [Knobs: EC11 encoder, measured] */
+knob_hole_d = 7.4;    // EC11 bushing is 7.1 mm
 knob_spacing = 60;
 knob_z = 41;          // knob centre height from cabinet bottom
 knob_d = 28;
@@ -73,11 +73,13 @@ knob_h = 16;
 shaft_d = 6.1;        // encoder D-shaft
 shaft_flat = 4.6;     // across the flat
 shaft_depth = 11;
+nut_recess_d = 13;    // room under the knob for the encoder's nut and washer
+nut_recess_h = 2.6;
 
-/* [Speakers: MEASURE] */
-spk_frame_d = 50;     // speaker outer diameter
-spk_hole_d = 44;      // sound hole (a bit smaller than the cone)
-spk_spacing = 58;     // centre to centre
+/* [Speakers: measured] */
+spk_frame_d = 53;     // speaker outer diameter
+spk_hole_d = 46;      // sound hole (a bit smaller than the 51 mm cone)
+spk_spacing = 62;     // centre to centre (keeps the bosses clear of the seam at x = 78)
 spk_z = 85;           // centre height
 spk_boss_h = 6;
 
@@ -86,10 +88,10 @@ back_t = 3;
 rebate = 2;           // back panel sits this far into the walls
 screw_pilot = 2.6;    // M3 self-tapping into plastic
 screw_clear = 3.4;
-usbc_w = 12.5;        // panel-mount USB-C extension: MEASURE
-usbc_h = 6.5;
+usbc_w = 10.4;        // panel-mount USB-C extension: 10.11 x 8 measured
+usbc_h = 8.3;
 usbc_screw_spacing = 0;   // 0 = no screw holes
-jack_d = 6.2;         // headphone jack thread (left side wall)
+jack_d = 6.2;         // MEASURE: headphone jack thread, outside diameter (left side wall)
 jack_y = 28;
 jack_z = 40;
 pi_holes = [58, 23];  // Pi Zero mounting holes
@@ -453,7 +455,8 @@ module knob() {
         }
         for (i = [0:23])
             rotate(i * 15) translate([knob_d / 2 + 0.5, 0, skirt + 1]) cylinder(d = 2.4, h = knob_h);
-        // D-shaft bore from below
+        // nut recess, then the D-shaft bore from below
+        translate([0, 0, -EPS]) cylinder(d = nut_recess_d, h = nut_recess_h);
         translate([0, 0, -EPS]) intersection() {
             cylinder(d = shaft_d, h = shaft_depth);
             translate([-shaft_d / 2, -shaft_d / 2, 0]) cube([shaft_d, shaft_flat, shaft_depth]);
