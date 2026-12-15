@@ -187,6 +187,8 @@ In VS Code, press **F5** ("Music Box (window)") instead. The mouse works like to
   the amp-input wires, and keep them away from the Pi.
 - **Touch does nothing**: make sure the touch cable is in the Pi's data USB port.
   `journalctl -u musicbox -f` shows the logs.
+- **Screen stays black**: the box draws straight to `/dev/fb0` (no GPU). Check
+  `journalctl -u musicbox -b` for a `Framebuffer /dev/fb0: 800x480` line.
 - **Battery shows "--"**: `pisugar-server` isn't running.
 - **Wrong time**: sync the RTC from the PiSugar web page.
 

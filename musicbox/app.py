@@ -16,6 +16,7 @@ import pygame
 
 from musicbox import config, library, state
 from musicbox.alarm import Alarm
+from musicbox.fbdev import Framebuffer
 from musicbox.library import Album
 from musicbox.pisugar import PiSugar
 from musicbox.player import Backend, Player, PygameBackend
@@ -59,12 +60,27 @@ class App:
         self.cfg = cfg
         self.size = (cfg.width, cfg.height)
 
+        fb_path = "" if windowed else (os.environ.get("MUSICBOX_FRAMEBUFFER") or cfg.framebuffer)
+        if fb_path:
+            # No GPU: SDL only reads touch/keys ("evdev" driver); we copy frames to fb_path.
+            os.environ.setdefault("SDL_VIDEODRIVER", "evdev")
+
         pygame.mixer.pre_init(44100, -16, 2, 4096)  # big buffer: no stutter on a Pi Zero
         pygame.init()
-        fullscreen = cfg.fullscreen and not windowed
-        self.screen = pygame.display.set_mode(self.size, pygame.FULLSCREEN if fullscreen else 0)
-        pygame.display.set_caption("Music Box")
-        pygame.mouse.set_visible(not fullscreen)
+        self.fb: Framebuffer | None = None
+        if fb_path:
+            if not pygame.display.get_init():
+                log.warning("SDL 'evdev' driver unavailable; touch input will not work")
+                os.environ["SDL_VIDEODRIVER"] = "dummy"
+                pygame.display.init()
+            self.screen = pygame.display.set_mode(self.size)
+            self.fb = Framebuffer(fb_path, self.size)
+        else:
+            fullscreen = cfg.fullscreen and not windowed
+            flags = pygame.FULLSCREEN if fullscreen else 0
+            self.screen = pygame.display.set_mode(self.size, flags)
+            pygame.display.set_caption("Music Box")
+            pygame.mouse.set_visible(not fullscreen)
 
         backend: Backend
         try:
@@ -208,8 +224,14 @@ class App:
     def blank_screen(self) -> None:
         self.blanked = True
         self.screen.fill((0, 0, 0))
-        pygame.display.flip()
+        self.present()
         self._run(self.cfg.screen_off_cmd)
+
+    def present(self) -> None:
+        if self.fb:
+            self.fb.present(self.screen)
+        else:
+            pygame.display.flip()
 
     def wake_screen(self) -> None:
         self.last_input = time.monotonic()
@@ -336,7 +358,7 @@ class App:
                 r.center = (w // 2, TOP_H + 36)
                 pygame.draw.rect(self.screen, PANEL_HI, r.inflate(40, 24), border_radius=20)
                 blit_text(self.screen, text, 34, TEXT, (w // 2, TOP_H + 36), "center")
-        pygame.display.flip()
+        self.present()
 
     def run(self) -> None:
         clock = pygame.time.Clock()
@@ -376,6 +398,8 @@ class App:
                 clock.tick(30 if not self.blanked else 5)
         finally:
             self.save()
+            if self.fb:
+                self.fb.close()
             pygame.quit()
 
 

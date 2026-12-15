@@ -1,16 +1,16 @@
 // Music Box case: 1950s tabletop radio (concept A)
 // Units: mm. Sized for a Prusa MINI+ (180 x 180 x 180 bed). To keep every print
-// under ~12 h, the cabinet is cut into 4 pieces: left/right halves, each split
-// into a front and a rear section. A lip on each front section slides into its
-// rear section; the halves screw and glue together.
+// under 2 hours, the cabinet is cut into a grid: 4 columns (left to right) x
+// 5 depth slices (front to back). Pads inside the walls carry 4 mm pegs that
+// line the pieces up; the pegs and seams are glued. The back is 4 screwed panels.
 //
-// Export one part:  openscad -D 'part="cabinet_front_left"' -o cabinet_front_left.stl musicbox_case.scad
+// Export one part:  openscad -D 'part="cab_1_1"' -o cab_1_1.stl musicbox_case.scad
 // or run ./export.sh to export them all, already turned for printing.
 //
 // Values marked MEASURE are placeholders: check them against your parts
 // before printing.
 
-part = "assembly"; // [assembly, exploded, cabinet_front_left, cabinet_front_right, cabinet_rear_left, cabinet_rear_right, back_left, back_right, grille_panel, dial_plate, bezel, knob, knob_ring, nameplate, foot, screen_clamp]
+part = "assembly"; // [assembly, exploded, cab_1_1, cab_1_2, cab_1_3, cab_1_4, cab_1_5, cab_2_1, cab_2_2, cab_2_3, cab_2_4, cab_2_5, cab_3_1, cab_3_2, cab_3_3, cab_3_4, cab_3_5, cab_4_1, cab_4_2, cab_4_3, cab_4_4, cab_4_5, back_1, back_2, back_3, back_4, peg, grille_panel, dial_plate, bezel, knob, knob_ring, nameplate, foot, screen_clamp]
 print_ready = false; // true = turn the part flat-side-down for printing
 
 /* [Cabinet] */
@@ -19,14 +19,29 @@ H = 170;          // height (without feet)
 D = 110;          // depth
 R = 28;           // front corner radius
 wall = 3;         // top/bottom/side walls
-front_t = 5;      // front wall
+front_t = 4;      // front wall
 pocket_d = 2.5;   // depth of the pockets the front panels sit in
-split_x = W / 2;  // where the left and right halves meet
-split_y = 45;     // where the front and rear sections meet
-lip_h = 6;        // alignment lip on the front sections
-lip_t = 1.6;
-lip_gap = 0.2;
 fit = 0.3;        // clearance for parts that drop into pockets
+
+/* [Cutting into pieces] */
+xcuts = [78, 150, 222];   // column seams (78 and 222 hide behind the front panels)
+ycuts = [10, 34, 58, 82]; // depth seams, front to back
+pad_t = 6;                // joint pads stand this far in from the wall
+pad_len = 10;             // pad length each side of a depth seam
+pad_w = 10;               // width of a pad on a depth seam
+seam_pad_w = 16;          // width of a pad across a column seam
+side_pad_z = 85;          // height of the pads on the side walls
+front_pad_zs = [40, 135]; // pads on the front wall at the centre seam
+peg_d = 4;                // pegs: printed, or cut from 4 mm wooden dowel
+peg_len = 11;
+peg_hole_d = 4.4;
+peg_hole_depth = 6;
+peg_in = (wall + pad_t) / 2;   // peg centre, measured in from the outside
+
+/* [Grille opening] */
+grille_open = true;       // open the front wall behind the grille (cloth covers it)
+grille_ledge = 7;         // the grille panel rests on this ledge
+spk_ring_w = 11;          // material kept around each speaker hole
 
 /* [Front panels] */
 panel_w = 130;
@@ -36,21 +51,28 @@ panel_t = pocket_d;           // panels sit flush with the front
 grille_x = 13;                // left edge of grille panel
 dial_x = W - 13 - panel_w;    // left edge of dial plate
 
-/* [Screen: MEASURE] */
-scr_w = 121;      // LCD module outer width (glass + metal frame)
-scr_h = 78;       // LCD module outer height
-scr_t = 6;        // LCD module edge thickness (clamped part)
-view_w = 110;     // visible picture width
-view_h = 66;      // visible picture height
+/* [Screen: measured] */
+scr_w = 120.8;    // LCD glass outer width
+scr_h = 76.2;     // LCD glass outer height
+scr_t = 6.06;     // glass front to the front face of the red board
+pcb_w = 121.26;   // red board
+pcb_h = 95.10;
+pcb_t = 1.6;
+pcb_depth = 14;   // glass front to the back of the tallest connector
+glass_left = 6.06;    // board left edge to glass left edge (CHECK: glass then overhangs the right edge)
+glass_top = 5.4;      // board top edge to glass top edge
+pcb_hole_dx = 113.25; // corner hole spacing, left to right (clamps press next to these holes)
+view_w = 108.94;  // visible picture width
+view_h = 66.05;   // visible picture height
 view_dx = 0;      // picture centre offset from module centre (+ = right)
-view_dz = 0;      // picture centre offset from module centre (+ = up)
+view_dz = 1.85;   // picture centre offset from module centre (+ = up): 2.88 top / 6.57 bottom border
 win_top = 12;     // dial plate top edge to window top
 win_chamfer = 1.5;
 bezel_border = 5;
 bezel_t = 2.5;
 
-/* [Knobs: MEASURE] */
-knob_hole_d = 7.4;    // M7 bushing: KY-040 / EC11 encoder or 7 mm push button
+/* [Knobs: EC11 encoder, measured] */
+knob_hole_d = 7.4;    // EC11 bushing is 7.1 mm
 knob_spacing = 60;
 knob_z = 41;          // knob centre height from cabinet bottom
 knob_d = 28;
@@ -58,11 +80,13 @@ knob_h = 16;
 shaft_d = 6.1;        // encoder D-shaft
 shaft_flat = 4.6;     // across the flat
 shaft_depth = 11;
+nut_recess_d = 13;    // room under the knob for the encoder's nut and washer
+nut_recess_h = 2.6;
 
-/* [Speakers: MEASURE] */
-spk_frame_d = 50;     // speaker outer diameter
-spk_hole_d = 44;      // sound hole (a bit smaller than the cone)
-spk_spacing = 58;     // centre to centre
+/* [Speakers: measured] */
+spk_frame_d = 53;     // speaker outer diameter
+spk_hole_d = 46;      // sound hole (a bit smaller than the 51 mm cone)
+spk_spacing = 62;     // centre to centre (keeps the bosses clear of the seam at x = 78)
 spk_z = 85;           // centre height
 spk_boss_h = 6;
 
@@ -71,14 +95,15 @@ back_t = 3;
 rebate = 2;           // back panel sits this far into the walls
 screw_pilot = 2.6;    // M3 self-tapping into plastic
 screw_clear = 3.4;
-usbc_w = 12.5;        // panel-mount USB-C extension: MEASURE
-usbc_h = 6.5;
+usbc_w = 10.4;        // panel-mount USB-C extension: 10.11 x 8 measured
+usbc_h = 8.3;
 usbc_screw_spacing = 0;   // 0 = no screw holes
-jack_d = 6.2;         // headphone jack thread (left side wall)
-jack_y = 28;
+jack_d = 6.3;         // hole for the jack's 6.02 mm nose (left side wall)
+jack_body = [25.17, 16, 7];  // unthreaded PCB jack: length (into the box) x width x height
+jack_y = 46;          // centre, kept inside one depth slice
 jack_z = 40;
 pi_holes = [58, 23];  // Pi Zero mounting holes
-pi_center = [215, 100];
+pi_center = [258, 100];  // on back panel 4
 pi_standoff_h = 6;
 
 /* [Nameplate] */
@@ -142,50 +167,101 @@ module place_front(x0, z0, y_back = pocket_d) {
 }
 
 // ----------------------------------------------------------- cabinet
+col_edges = concat([0], xcuts, [W]);
+sec_edges = concat([0], ycuts, [D]);
+rib_y1 = D - back_t - 0.3;  // pads stop short of the back panels
+
 back_boss_d = 9;
 back_boss_len = 12;
-function back_boss_xs() = [40, split_x - 14, split_x + 14, W - 40];
+// one boss top and bottom in the middle of each column
+function back_boss_xs() = [for (i = [0:len(xcuts)]) (col_edges[i] + col_edges[i + 1]) / 2];
 function back_boss_zs() = [wall + back_boss_d / 2 - 1, H - wall - back_boss_d / 2 + 1];
 
 module back_bosses() {
     for (x = back_boss_xs(), zi = [0, 1]) {
         z = back_boss_zs()[zi];
         wall_z = zi == 0 ? wall - 1 : H - wall + 1 - EPS;
-        difference() {
-            // hull down to the wall gives a 45 degree underside: no supports
-            hull() {
-                ycyl_back(x, D - back_t, z, back_boss_d, back_boss_len);
-                translate([x - back_boss_d / 2, D - back_t - back_boss_len - back_boss_d, wall_z])
-                    cube([back_boss_d, back_boss_len + back_boss_d, EPS]);
-            }
-            ycyl_back(x, D - back_t + EPS, z, screw_pilot, 10);
+        // hull down to the wall gives a 45 degree underside: no supports
+        hull() {
+            ycyl_back(x, D - back_t, z, back_boss_d, back_boss_len);
+            translate([x - back_boss_d / 2, D - back_t - back_boss_len - back_boss_d, wall_z])
+                cube([back_boss_d, back_boss_len + back_boss_d, EPS]);
         }
     }
 }
 
-joint = [10, 12, 12];  // joiner block size (x, y, z)
-function joiners() = [
-    // [y, z, attached to: 0 = floor, 1 = top, 2 = front wall]
-    [25, wall, 0], [25, H - wall - joint[2], 1],
-    [D - 45, wall, 0], [D - 45, H - wall - joint[2], 1],
-    [front_t, 45 - joint[2] / 2, 2],
-];
+module back_boss_holes() {
+    for (x = back_boss_xs(), z = back_boss_zs())
+        ycyl_back(x, D - back_t + EPS, z, screw_pilot, 10);
+}
 
-module joiner_blocks(side) {  // side: -1 = left half, 1 = right half
-    for (j = joiners()) {
-        y = j[0];
-        z = j[1];
-        x0 = side < 0 ? split_x - joint[0] : split_x;
-        difference() {
-            hull() {
-                translate([x0, y, z]) cube(joint);
-                if (j[2] != 2)  // sloped underside toward the front (print direction)
-                    translate([x0, y - joint[2], j[2] == 0 ? z : z + joint[2] - EPS])
-                        cube([joint[0], joint[1] + joint[2], EPS]);
-            }
-            translate([split_x - joint[0] - 1, y + joint[1] / 2, z + joint[2] / 2])
-                rotate([0, 90, 0])
-                    cylinder(d = side < 0 ? screw_clear : screw_pilot, h = joint[0] * 2 + 2);
+// Joint pads sit on the inside of the walls at every seam and hold the pegs.
+// A pad's front end is chamfered at 45 degrees so it prints without support.
+function col_mids() = [for (i = [0:len(xcuts)]) (col_edges[i] + col_edges[i + 1]) / 2];
+function is_seam(x) = search(x, xcuts) != [];
+
+// [x, z, width, on top/bottom wall?]
+function pad_list() = concat(
+    [for (x = concat(xcuts, col_mids()), top = [0, 1])
+        [x, top == 0 ? 0 : H, is_seam(x) ? seam_pad_w : pad_w, true]],
+    [for (side = [0, 1]) [side == 0 ? 0 : W, side_pad_z, pad_w, false]]
+);
+
+module pad(r, y0, y1) {
+    x = r[0]; z = r[1]; w = r[2];
+    hull() {
+        if (r[3]) {
+            zb = z == 0 ? wall - EPS : H - wall - pad_t;
+            translate([x - w / 2, y0, zb]) cube([w, y1 - y0, pad_t + EPS]);
+            translate([x - w / 2, y0 - pad_t, z == 0 ? wall - EPS : H - wall])
+                cube([w, EPS, EPS]);
+        } else {
+            xb = x == 0 ? wall - EPS : W - wall - pad_t;
+            translate([xb, y0, z - w / 2]) cube([pad_t + EPS, y1 - y0, w]);
+            translate([x == 0 ? wall - EPS : W - wall, y0 - pad_t, z - w / 2])
+                cube([EPS, EPS, w]);
+        }
+    }
+}
+
+module pads() {
+    for (y = ycuts, r = pad_list())
+        pad(r, y - pad_len, min(y + pad_len, rib_y1));
+    // centre seam: pads on the inside of the front wall
+    for (z = front_pad_zs)
+        translate([xcuts[1] - seam_pad_w / 2, front_t - EPS, z - pad_w / 2])
+            cube([seam_pad_w, pad_t + EPS, pad_w]);
+}
+
+// Peg holes. Depth seams: one peg front to back in each plain pad.
+// Column seams: pegs across the seam in each half of a seam pad.
+module peg_holes() {
+    hl = 2 * peg_hole_depth;
+    for (y = ycuts, r = pad_list()) {
+        x = r[0]; z = r[1];
+        if (!r[3])
+            ycyl(x == 0 ? peg_in : W - peg_in, y - peg_hole_depth, z, peg_hole_d, hl);
+        else if (!is_seam(x))
+            ycyl(x, y - peg_hole_depth, z == 0 ? peg_in : H - peg_in, peg_hole_d, hl);
+        else
+            for (dy = [-pad_len / 2, pad_len / 2])
+                translate([x - peg_hole_depth, y + dy, z == 0 ? peg_in : H - peg_in])
+                    rotate([0, 90, 0]) cylinder(d = peg_hole_d, h = hl);
+    }
+    for (z = front_pad_zs)
+        translate([xcuts[1] - peg_hole_depth, front_t + pad_t / 2 - 0.5, z])
+            rotate([0, 90, 0]) cylinder(d = peg_hole_d, h = hl);
+}
+
+// Behind the grille: open the wall, keeping a ledge, two speaker rings and bars.
+module grille_opening() {
+    difference() {
+        translate([grille_x + grille_ledge, -1, panel_z + grille_ledge])
+            cube([panel_w - 2 * grille_ledge, front_t + 2, panel_h - 2 * grille_ledge]);
+        for (s = [-1, 1]) {
+            ycyl(grille_cx + s * spk_spacing / 2, -2, spk_z, spk_hole_d + 2 * spk_ring_w, front_t + 4);
+            translate([grille_cx - panel_w / 2, -2, spk_z - 4]) cube([panel_w, front_t + 4, 8]);
+            translate([grille_cx + s * spk_spacing / 2 - 4, -2, panel_z]) cube([8, front_t + 4, panel_h]);
         }
     }
 }
@@ -194,23 +270,49 @@ module speaker_bosses() {
     for (s = [-1, 1], a = [90, 210, 330]) {
         cx = grille_cx + s * spk_spacing / 2;
         r = spk_frame_d / 2 + 3.5;
-        difference() {
-            ycyl(cx + r * cos(a), front_t - EPS, spk_z + r * sin(a), 7, spk_boss_h);
-            ycyl(cx + r * cos(a), front_t, spk_z + r * sin(a), screw_pilot, spk_boss_h + 1);
-        }
+        ycyl(cx + r * cos(a), front_t - EPS, spk_z + r * sin(a), 7, spk_boss_h);
     }
 }
 
+module speaker_boss_holes() {
+    for (s = [-1, 1], a = [90, 210, 330]) {
+        cx = grille_cx + s * spk_spacing / 2;
+        r = spk_frame_d / 2 + 3.5;
+        ycyl(cx + r * cos(a), front_t, spk_z + r * sin(a), screw_pilot, spk_boss_h + 1);
+    }
+}
+
+// The screen's red board is held by 4 clamps on posts just above and below
+// it, in line with its corner holes. The posts stop at the board's back face.
+// (Posts in the holes themselves would hit the glass: it is 1.2 mm away.)
+pcb_x0 = scr_cx - scr_w / 2 - glass_left;   // board left edge
+pcb_z1 = scr_cz + scr_h / 2 + glass_top;    // board top edge
+scr_boss_h = scr_t + pcb_t;
+
 function screen_boss_pos() = [
-    for (sx = [-1, 1], sz = [-1, 1]) [scr_cx + sx * (scr_w / 2 + 4.5), scr_cz + sz * scr_h / 4]
+    for (sx = [-1, 1], z = [pcb_z1 - pcb_h - 4.5, pcb_z1 + 4.5])
+        [pcb_x0 + pcb_w / 2 + sx * pcb_hole_dx / 2, z]
 ];
 
 module screen_bosses() {
-    for (p = screen_boss_pos())
-        difference() {
-            ycyl(p[0], front_t - EPS, p[1], 8, scr_t);
-            ycyl(p[0], front_t, p[1], screw_pilot, scr_t + 1);
-        }
+    for (p = screen_boss_pos()) ycyl(p[0], front_t - EPS, p[1], 8, scr_boss_h);
+}
+
+module screen_boss_holes() {
+    for (p = screen_boss_pos()) ycyl(p[0], front_t, p[1], screw_pilot, scr_boss_h + 1);
+}
+
+// Cradle for the unthreaded jack on the inside of the left wall: a floor, a
+// front wall and a back lip. Glue the jack in with its pins up.
+module jack_cradle() {
+    L = 14;  // supports the front of the jack (the full body is jack_body[0] long)
+    Wd = jack_body[1]; Hh = jack_body[2];
+    y0 = jack_y - Wd / 2 - 0.2;
+    y1 = jack_y + Wd / 2 + 0.2;
+    zf = jack_z - Hh / 2;  // floor top
+    translate([wall - EPS, y0 - 2, zf - 1.6]) cube([L + EPS, y1 - y0 + 4, 1.6]);  // floor
+    translate([wall - EPS, y0 - 2, zf - EPS]) cube([L + EPS, 2, Hh]);         // front wall
+    translate([wall - EPS, y1, zf - EPS]) cube([L + EPS, 2, 3]);              // back lip
 }
 
 module window_cut_wall() {
@@ -222,79 +324,82 @@ module window_cut_wall() {
 
 module cabinet() {
     difference() {
-        prism(0, D);
-        prism(front_t, D + 1, wall);
-        prism(D - back_t, D + 1, rebate);
+        union() {
+            difference() {
+                prism(0, D);
+                prism(front_t, D + 1, wall);
+                prism(D - back_t, D + 1, rebate);
+            }
+            intersection() {
+                prism(0, D - back_t, EPS);  // keep internal features inside the shell
+                union() {
+                    pads();
+                    back_bosses();
+                    speaker_bosses();
+                    screen_bosses();
+                    jack_cradle();
+                }
+            }
+        }
         for (x = [grille_x, dial_x])
             translate([x - fit, -1, panel_z - fit])
                 cube([panel_w + 2 * fit, pocket_d + 1, panel_h + 2 * fit]);
         for (s = [-1, 1])
             ycyl(grille_cx + s * spk_spacing / 2, -1, spk_z, spk_hole_d, front_t + 2);
         window_cut_wall();
+        if (grille_open) grille_opening();
         for (s = [-1, 1])
             ycyl(dial_cx + s * knob_spacing / 2, -1, knob_z, knob_hole_d, front_t + 2);
         translate([-1, jack_y, jack_z]) rotate([0, 90, 0]) cylinder(d = jack_d, h = wall + 2);
-    }
-    intersection() {
-        prism(0, D, EPS);  // keep internal features inside the shell
-        union() {
-            back_bosses();
-            speaker_bosses();
-            screen_bosses();
-        }
+        back_boss_holes();
+        speaker_boss_holes();
+        screen_boss_holes();
+        peg_holes();
     }
 }
 
-module cabinet_half(side) {
+// col 1..4 (left to right), sec 1..4 (front to back)
+module cab_piece(col, sec) {
     intersection() {
         cabinet();
-        translate([side < 0 ? -1 : split_x, -1, -1]) cube([split_x + 1, D + 2, H + 2]);
+        translate([col_edges[col - 1], sec_edges[sec - 1], -1])
+            cube([col_edges[col] - col_edges[col - 1], sec_edges[sec] - sec_edges[sec - 1], H + 2]);
     }
-    joiner_blocks(side);
 }
 
-// section: 0 = front (with alignment lip), 1 = rear
-module cabinet_piece(side, section) {
-    intersection() {
-        cabinet_half(side);
-        translate([-1, section == 0 ? -1 : split_y, -1]) cube([W + 2, section == 0 ? split_y + 1 : D, H + 2]);
-    }
-    if (section == 0)
-        intersection() {
-            difference() {
-                union() {
-                    prism(split_y - 3, split_y, wall - 0.5);  // collar bonded to the wall
-                    prism(split_y - EPS, split_y + lip_h, wall + lip_gap);
-                }
-                prism(split_y - 4, split_y + lip_h + 1, wall + lip_gap + lip_t);
-            }
-            translate([side < 0 ? -1 : split_x + lip_gap, -1, -1])
-                cube([split_x - lip_gap + 1, D + 2, H + 2]);
-        }
+module peg() {
+    // chamfered both ends so it starts easily; a 4 mm dowel works too
+    cylinder(d1 = peg_d - 0.8, d2 = peg_d, h = 0.4);
+    translate([0, 0, 0.4]) cylinder(d = peg_d, h = peg_len - 0.8);
+    translate([0, 0, peg_len - 0.4]) cylinder(d1 = peg_d, d2 = peg_d - 0.8, h = 0.4);
 }
 
 // ----------------------------------------------------------- back panels
-module back_panel(side) {
+// Four panels, one per column, each held by two screws.
+module back_panel(col) {
     gap = 0.25;
+    x0 = col_edges[col - 1];
+    x1 = col_edges[col];
+    cx = (x0 + x1) / 2;
     difference() {
         translate([0, D, 0]) rotate([90, 0, 0]) linear_extrude(back_t)
             intersection() {
                 profile(rebate + gap);
-                translate([side < 0 ? -1 : split_x + gap, -1])
-                    square([split_x - gap + 1, H + 2]);
+                translate([x0 + (col > 1 ? gap : -1), -1])
+                    square([x1 - x0 - (col > 1 ? gap : -1) - (col < 4 ? gap : -1), H + 2]);
             }
-        for (x = back_boss_xs(), z = back_boss_zs())
-            ycyl(x, D - back_t - 1, z, screw_clear, back_t + 2);
-        // vents
-        vx0 = side < 0 ? 30 : 175;
-        vz0 = side < 0 ? 85 : 120;
-        vh = side < 0 ? 50 : 30;
-        for (i = [0:11])
-            translate([vx0 + i * 8, D - back_t - 1, vz0]) hull() {
+        for (z = back_boss_zs())
+            ycyl(cx, D - back_t - 1, z, screw_clear, back_t + 2);
+        // vents (above the Pi on panel 4)
+        vz0 = col == 4 ? 125 : 60;
+        vh = col == 4 ? 22 : 50;
+        n = floor((x1 - x0 - 24) / 8);
+        for (i = [0:n - 1])
+            translate([cx + (i - (n - 1) / 2) * 8, D - back_t - 1, vz0]) hull() {
                 ycyl(0, 0, 0, 3.2, back_t + 2);
                 ycyl(0, 0, vh, 3.2, back_t + 2);
             }
-        if (side > 0) {
+        if (col == 4) {
             ux = W - 45;
             uz = 25;
             translate([ux - usbc_w / 2, D - back_t - 1, uz - usbc_h / 2])
@@ -304,7 +409,7 @@ module back_panel(side) {
                     ycyl(ux + s * usbc_screw_spacing / 2, D - back_t - 1, uz, 3.2, back_t + 2);
         }
     }
-    if (side > 0)  // Raspberry Pi standoffs
+    if (col == 4)  // Raspberry Pi standoffs
         for (sx = [-1, 1], sz = [-1, 1])
             difference() {
                 ycyl_back(pi_center[0] + sx * pi_holes[0] / 2, D - back_t + EPS,
@@ -380,7 +485,8 @@ module knob() {
         }
         for (i = [0:23])
             rotate(i * 15) translate([knob_d / 2 + 0.5, 0, skirt + 1]) cylinder(d = 2.4, h = knob_h);
-        // D-shaft bore from below
+        // nut recess, then the D-shaft bore from below
+        translate([0, 0, -EPS]) cylinder(d = nut_recess_d, h = nut_recess_h);
         translate([0, 0, -EPS]) intersection() {
             cylinder(d = shaft_d, h = shaft_depth);
             translate([-shaft_d / 2, -shaft_d / 2, 0]) cube([shaft_d, shaft_flat, shaft_depth]);
@@ -429,9 +535,11 @@ module screen_clamp() {
 // ----------------------------------------------------------- stand-ins (assembly only)
 module stand_ins() {
     color("#111", 0.9) translate([scr_cx - scr_w / 2, front_t, scr_cz - scr_h / 2]) cube([scr_w, scr_t, scr_h]);
-    color("#336", 0.6) translate([scr_cx - scr_w / 2 + 5, front_t + scr_t, scr_cz - scr_h / 2 + 5])
-        cube([scr_w - 10, 12, scr_h - 10]);
-    for (s = [-1, 1]) color("#333", 0.9) ycyl(grille_cx + s * spk_spacing / 2, front_t, spk_z, spk_frame_d, 22);
+    color("#a22", 0.7) translate([pcb_x0, front_t + scr_t, pcb_z1 - pcb_h]) cube([pcb_w, pcb_t, pcb_h]);
+    color("#336", 0.6) translate([pcb_x0 + 10, front_t + scr_t + pcb_t, pcb_z1 - pcb_h + 10])
+        cube([pcb_w - 20, pcb_depth - scr_t - pcb_t, pcb_h - 20]);
+    for (s = [-1, 1]) color("#333", 0.9) ycyl(grille_cx + s * spk_spacing / 2, front_t, spk_z, spk_frame_d, 29);
+    color("#444", 0.9) translate([wall, jack_y - jack_body[1] / 2, jack_z - jack_body[2] / 2]) cube(jack_body);
     color("#0a6", 0.8) translate([pi_center[0] - 32.5, D - back_t - pi_standoff_h - 16, pi_center[1] - 15])
         cube([65, 16, 30]);
 }
@@ -439,10 +547,10 @@ module stand_ins() {
 // ----------------------------------------------------------- assembly
 module assembly(explode = 0) {
     e = explode;
-    for (side = [-1, 1], section = [0, 1])
-        color(WOOD) translate([side * e, section * e, 0]) cabinet_piece(side, section);
-    color(WOOD) translate([-e, 2.5 * e, 0]) back_panel(-1);
-    color(WOOD) translate([e, 2.5 * e, 0]) back_panel(1);
+    for (col = [1:4], sec = [1:4])
+        color(WOOD) translate([(col - 2.5) * e * 0.6, (sec - 1) * e * 0.6, 0]) cab_piece(col, sec);
+    for (col = [1:4])
+        color(WOOD) translate([(col - 2.5) * e * 0.6, 3.6 * e, 0]) back_panel(col);
     translate([-e, -e, 0]) {
         color(GOLD) place_front(grille_x, panel_z) grille_panel();
         color(GOLD) place_front(grille_cx, panel_z + 16, pocket_d - panel_t - 1.5 - e / 2) nameplate();
@@ -467,16 +575,25 @@ module print_turn(r = [0, 0, 0]) {
     else children();
 }
 
+// "cab_2_3" -> [2, 3]
+function piece_id(name) = [ord(name[4]) - 48, ord(name[6]) - 48];
+function starts(name, prefix) = len(name) >= len(prefix)
+    && [for (i = [0:len(prefix) - 1]) name[i]] == [for (i = [0:len(prefix) - 1]) prefix[i]];
+
 if (part == "assembly") assembly(0);
 else if (part == "exploded") assembly(40);
-// Cabinet halves print front-face-down; back panels print outside-face-down.
-// Front sections print front-face down; rear sections print with the cut face down.
-else if (part == "cabinet_front_left") print_turn([90, 0, 0]) cabinet_piece(-1, 0);
-else if (part == "cabinet_front_right") print_turn([90, 0, 0]) translate([-split_x, 0, 0]) cabinet_piece(1, 0);
-else if (part == "cabinet_rear_left") print_turn([90, 0, 0]) translate([0, -split_y, 0]) cabinet_piece(-1, 1);
-else if (part == "cabinet_rear_right") print_turn([90, 0, 0]) translate([-split_x, -split_y, 0]) cabinet_piece(1, 1);
-else if (part == "back_left") print_turn([-90, 0, 0]) translate([0, -D, 0]) back_panel(-1);
-else if (part == "back_right") print_turn([-90, 0, 0]) translate([-split_x, -D, 0]) back_panel(1);
+// Cabinet pieces print front side down, so every wall, rib and boss grows straight up.
+else if (starts(part, "cab_")) {
+    id = piece_id(part);
+    print_turn([90, 0, 0]) translate([-col_edges[id[0] - 1], -sec_edges[id[1] - 1], 0])
+        cab_piece(id[0], id[1]);
+}
+// Back panels print outside face down.
+else if (starts(part, "back_")) {
+    col = ord(part[5]) - 48;
+    print_turn([-90, 0, 0]) translate([-col_edges[col - 1], -D, 0]) back_panel(col);
+}
+else if (part == "peg") peg();
 // Flat parts: grille prints back-down; plate, bezel, nameplate, knob as modelled.
 else if (part == "grille_panel") grille_panel();
 else if (part == "dial_plate") print_turn([180, 0, 0]) dial_plate();

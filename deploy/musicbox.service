@@ -7,8 +7,13 @@ Wants=pisugar-server.service
 User=@USER@
 WorkingDirectory=@REPO@
 ExecStart=/usr/bin/python3 -m musicbox
-Environment=SDL_VIDEODRIVER=kmsdrm
-SupplementaryGroups=video render input audio
+# Draw straight to the framebuffer; SDL's evdev driver delivers touch events.
+# (To use the GPU instead: SDL_VIDEODRIVER=kmsdrm and drop MUSICBOX_FRAMEBUFFER.)
+Environment=SDL_VIDEODRIVER=evdev
+Environment=MUSICBOX_FRAMEBUFFER=/dev/fb0
+SupplementaryGroups=video render input audio tty
+# Lets the app switch the text console to graphics mode so it doesn't draw over us.
+AmbientCapabilities=CAP_SYS_TTY_CONFIG
 Restart=always
 RestartSec=3
 TimeoutStopSec=5
