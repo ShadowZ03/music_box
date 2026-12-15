@@ -25,7 +25,7 @@ cabinet pieces go over 2 hours. Wood-fill or silk filament may print a bit slowe
 |---|---|---|---|---|
 | `cab_1_1`, `cab_4_1` (front, outer columns) | 1 each | Wood PLA (or PLA, then stain) | 1 h 47 m – 1 h 51 m | Front face down, as exported |
 | `cab_2_1`, `cab_3_1` (front, middle columns) | 1 each | Wood PLA | 1 h 41 m – 1 h 44 m | Front face down |
-| `cab_1_2` … `cab_1_5`, `cab_4_2` … `cab_4_5` (outer columns) | 1 each | Wood PLA | 1 h 52 m – 1 h 55 m | Front side down, as exported |
+| `cab_1_2` … `cab_1_5`, `cab_4_2` … `cab_4_5` (outer columns) | 1 each | Wood PLA | 1 h 52 m – 1 h 57 m | Front side down, as exported. `cab_1_3` holds the jack |
 | `cab_2_2` … `cab_2_5`, `cab_3_2` … `cab_3_5` (middle columns) | 1 each | Wood PLA | 1 h 16 m – 1 h 20 m | Front side down |
 | `back_1` … `back_4` | 1 each | Wood PLA | 1 h 38 m – 1 h 47 m | Outside face down. `back_4` holds the Pi and the USB-C port |
 | `peg` | 90 | Any PLA | 1 h 11 m per 45 | Or cut 4 mm wooden dowel into 11 mm lengths |

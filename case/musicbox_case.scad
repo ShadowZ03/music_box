@@ -305,11 +305,12 @@ module screen_boss_holes() {
 // Cradle for the unthreaded jack on the inside of the left wall: a floor, a
 // front wall and a back lip. Glue the jack in with its pins up.
 module jack_cradle() {
-    L = jack_body[0]; Wd = jack_body[1]; Hh = jack_body[2];
+    L = 14;  // supports the front of the jack (the full body is jack_body[0] long)
+    Wd = jack_body[1]; Hh = jack_body[2];
     y0 = jack_y - Wd / 2 - 0.2;
     y1 = jack_y + Wd / 2 + 0.2;
     zf = jack_z - Hh / 2;  // floor top
-    translate([wall - EPS, y0 - 2, zf - 2]) cube([L + EPS, y1 - y0 + 4, 2]);  // floor
+    translate([wall - EPS, y0 - 2, zf - 1.6]) cube([L + EPS, y1 - y0 + 4, 1.6]);  // floor
     translate([wall - EPS, y0 - 2, zf - EPS]) cube([L + EPS, 2, Hh]);         // front wall
     translate([wall - EPS, y1, zf - EPS]) cube([L + EPS, 2, 3]);              // back lip
 }
