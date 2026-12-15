@@ -7,10 +7,10 @@ A parametric OpenSCAD model (`musicbox_case.scad`) sized for a **Prusa MINI+**
 `cab_*_1` … `cab_*_5`). Pads inside the walls carry **4 mm pegs** that line the
 pieces up, and everything is glued. The back is 4 panels, each held by 2 screws.
 
-> **Version 0.1 draft.** Sizes marked `MEASURE` in the `.scad` file are placeholders.
-> Measure your screen, speakers, jack and USB-C extension, update the values, and
-> re-export before printing the big parts. **Print `dial_plate` first** as a cheap
-> fit test for the screen window and knob holes.
+> **Sized for the measured parts:** the 5" 800×480 HDMI screen (glass 120.8 × 76.2,
+> red board 121.26 × 95.10), 53 mm speakers, an unthreaded 5-pin PCB headphone
+> jack, a 10.1 × 8 mm USB-C extension and EC11 encoders. **Print `dial_plate` first**
+> as a cheap fit test for the screen window and knob holes.
 
 ![Exploded view](renders/exploded.png)
 
@@ -36,7 +36,7 @@ cabinet pieces go over 2 hours. Wood-fill or silk filament may print a bit slowe
 | `knob` | 2 | Dark brown PLA | 24 m | |
 | `knob_ring` | 2 | Gold silk PLA | 2 m | |
 | `foot` | 4 | Dark brown PLA | 10 m | Glue under the corners |
-| `screen_clamp` | 4 | Any | 3 m | |
+| `screen_clamp` | 4 | Any | 3 m | Press on the red board above and below the glass |
 
 The total is about **46 hours** of printing over about 40 prints (fewer if you put
 small parts on one plate), and roughly **615 g** of filament, about 530 g of it
@@ -76,10 +76,13 @@ If a peg is tight, run a 4.5 mm drill bit through its hole.
 3. Glue the cloth behind the grille panel. Glue the grille panel onto its ledge in
    the left pocket and the nameplate onto the grille.
 4. Mount the speakers on the rings behind the grille with washers and screws.
-   Mount the headphone jack through the left side wall with its nut.
+   Glue the headphone jack into its cradle inside the left wall, pins up, with
+   its round nose pushed into the hole in the wall. Check a plug goes in first.
 5. Glue the dial plate into the right pocket and the bezel around the window. Fit
    the encoders through the knob holes with their nuts, then the rings and knobs.
-6. Lay the screen face-down against the window and hold it with the 4 clamps.
+6. Lay the screen face-down against the window. Put the 4 clamps on the posts above
+   and below the red board, turned so each one presses on the board next to a
+   corner hole, and screw them down gently.
 7. Mount the Pi + PiSugar on `back_4`'s posts and the USB-C extension in its
    cutout. Fix the DAC and amp inside with double-sided foam tape.
 8. Wire as in [`../docs/wiring.svg`](../docs/wiring.svg), then screw on the 4 back panels.

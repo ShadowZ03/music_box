@@ -51,10 +51,17 @@ panel_t = pocket_d;           // panels sit flush with the front
 grille_x = 13;                // left edge of grille panel
 dial_x = W - 13 - panel_w;    // left edge of dial plate
 
-/* [Screen: measured, except scr_t] */
+/* [Screen: measured] */
 scr_w = 120.8;    // LCD glass outer width
 scr_h = 76.2;     // LCD glass outer height
-scr_t = 6;        // MEASURE: glass front to the back of the board edge (clamped part)
+scr_t = 6.06;     // glass front to the front face of the red board
+pcb_w = 121.26;   // red board
+pcb_h = 95.10;
+pcb_t = 1.6;
+pcb_depth = 14;   // glass front to the back of the tallest connector
+glass_left = 6.06;    // board left edge to glass left edge (CHECK: glass then overhangs the right edge)
+glass_top = 5.4;      // board top edge to glass top edge
+pcb_hole_dx = 113.25; // corner hole spacing, left to right (clamps press next to these holes)
 view_w = 108.94;  // visible picture width
 view_h = 66.05;   // visible picture height
 view_dx = 0;      // picture centre offset from module centre (+ = right)
@@ -91,8 +98,9 @@ screw_clear = 3.4;
 usbc_w = 10.4;        // panel-mount USB-C extension: 10.11 x 8 measured
 usbc_h = 8.3;
 usbc_screw_spacing = 0;   // 0 = no screw holes
-jack_d = 6.2;         // MEASURE: headphone jack thread, outside diameter (left side wall)
-jack_y = 28;
+jack_d = 6.3;         // hole for the jack's 6.02 mm nose (left side wall)
+jack_body = [25.17, 16, 7];  // unthreaded PCB jack: length (into the box) x width x height
+jack_y = 46;          // centre, kept inside one depth slice
 jack_z = 40;
 pi_holes = [58, 23];  // Pi Zero mounting holes
 pi_center = [258, 100];  // on back panel 4
@@ -274,16 +282,36 @@ module speaker_boss_holes() {
     }
 }
 
+// The screen's red board is held by 4 clamps on posts just above and below
+// it, in line with its corner holes. The posts stop at the board's back face.
+// (Posts in the holes themselves would hit the glass: it is 1.2 mm away.)
+pcb_x0 = scr_cx - scr_w / 2 - glass_left;   // board left edge
+pcb_z1 = scr_cz + scr_h / 2 + glass_top;    // board top edge
+scr_boss_h = scr_t + pcb_t;
+
 function screen_boss_pos() = [
-    for (sx = [-1, 1], sz = [-1, 1]) [scr_cx + sx * (scr_w / 2 + 4.5), scr_cz + sz * scr_h / 4]
+    for (sx = [-1, 1], z = [pcb_z1 - pcb_h - 4.5, pcb_z1 + 4.5])
+        [pcb_x0 + pcb_w / 2 + sx * pcb_hole_dx / 2, z]
 ];
 
 module screen_bosses() {
-    for (p = screen_boss_pos()) ycyl(p[0], front_t - EPS, p[1], 8, scr_t);
+    for (p = screen_boss_pos()) ycyl(p[0], front_t - EPS, p[1], 8, scr_boss_h);
 }
 
 module screen_boss_holes() {
-    for (p = screen_boss_pos()) ycyl(p[0], front_t, p[1], screw_pilot, scr_t + 1);
+    for (p = screen_boss_pos()) ycyl(p[0], front_t, p[1], screw_pilot, scr_boss_h + 1);
+}
+
+// Cradle for the unthreaded jack on the inside of the left wall: a floor, a
+// front wall and a back lip. Glue the jack in with its pins up.
+module jack_cradle() {
+    L = jack_body[0]; Wd = jack_body[1]; Hh = jack_body[2];
+    y0 = jack_y - Wd / 2 - 0.2;
+    y1 = jack_y + Wd / 2 + 0.2;
+    zf = jack_z - Hh / 2;  // floor top
+    translate([wall - EPS, y0 - 2, zf - 2]) cube([L + EPS, y1 - y0 + 4, 2]);  // floor
+    translate([wall - EPS, y0 - 2, zf - EPS]) cube([L + EPS, 2, Hh]);         // front wall
+    translate([wall - EPS, y1, zf - EPS]) cube([L + EPS, 2, 3]);              // back lip
 }
 
 module window_cut_wall() {
@@ -308,6 +336,7 @@ module cabinet() {
                     back_bosses();
                     speaker_bosses();
                     screen_bosses();
+                    jack_cradle();
                 }
             }
         }
@@ -505,9 +534,11 @@ module screen_clamp() {
 // ----------------------------------------------------------- stand-ins (assembly only)
 module stand_ins() {
     color("#111", 0.9) translate([scr_cx - scr_w / 2, front_t, scr_cz - scr_h / 2]) cube([scr_w, scr_t, scr_h]);
-    color("#336", 0.6) translate([scr_cx - scr_w / 2 + 5, front_t + scr_t, scr_cz - scr_h / 2 + 5])
-        cube([scr_w - 10, 12, scr_h - 10]);
-    for (s = [-1, 1]) color("#333", 0.9) ycyl(grille_cx + s * spk_spacing / 2, front_t, spk_z, spk_frame_d, 22);
+    color("#a22", 0.7) translate([pcb_x0, front_t + scr_t, pcb_z1 - pcb_h]) cube([pcb_w, pcb_t, pcb_h]);
+    color("#336", 0.6) translate([pcb_x0 + 10, front_t + scr_t + pcb_t, pcb_z1 - pcb_h + 10])
+        cube([pcb_w - 20, pcb_depth - scr_t - pcb_t, pcb_h - 20]);
+    for (s = [-1, 1]) color("#333", 0.9) ycyl(grille_cx + s * spk_spacing / 2, front_t, spk_z, spk_frame_d, 29);
+    color("#444", 0.9) translate([wall, jack_y - jack_body[1] / 2, jack_z - jack_body[2] / 2]) cube(jack_body);
     color("#0a6", 0.8) translate([pi_center[0] - 32.5, D - back_t - pi_standoff_h - 16, pi_center[1] - 15])
         cube([65, 16, 30]);
 }
