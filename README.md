@@ -114,7 +114,12 @@ A 1950s tabletop-radio case for 3D printing (Prusa MINI+) is in [case/](case/REA
    - Turn on **safe shutdown** at about 5 % battery. The app saves its place when it
      is shut down.
    - Set a long press of the power button to **shut down**.
-4. Copy music in (see below), then run:
+4. Optional: a boot picture with your kid's name on a vintage radio dial, shown
+   instead of the scrolling boot text:
+   ```bash
+   sudo deploy/splash.sh "Melody"
+   ```
+5. Copy music in (see below), then run:
    ```bash
    sudo reboot
    ```
@@ -138,7 +143,9 @@ Music/
 
 MP3, OGG, FLAC and WAV are supported. To copy music, use **SFTP** with WinSCP or
 FileZilla (host = the Pi's address, your Pi username and password). This only needs
-your home Wi-Fi, not the internet. Then hold the gear and tap **Rescan music**.
+your home Wi-Fi, not the internet. **No reboot needed:** the box checks its music
+folders every 15 s and adds new albums by itself once a copy has finished (a
+"New music!" note pops up). To check right away, hold the gear and tap **Rescan music**.
 
 ## Settings
 
@@ -157,6 +164,7 @@ sudo systemctl restart musicbox
 | `autoplay_on_boot` | false | Start playing right after power-on, instead of waiting for a tap on play |
 | `alarm_ramp_s` | 30 | Alarm fade-in time |
 | `parent_hold_s` | 2.0 | How long to hold the gear to open settings |
+| `auto_rescan_s` | 15 | How often to look for newly copied music (0 = only the Rescan button) |
 
 ## Testing on a PC
 
@@ -202,4 +210,4 @@ In VS Code, press **F5** ("Music Box (window)") instead. The mouse works like to
 | `musicbox/library.py` | Album scanning and cover art |
 | `musicbox/pisugar.py` | Battery, charging and RTC via `pisugar-server` |
 | `musicbox/alarm.py`, `state.py`, `config.py` | Alarm, saved state, settings |
-| `deploy/` | Install script, systemd service, ALSA config |
+| `deploy/` | Install script, systemd service, ALSA config, boot splash (`splash.sh`, `make_splash.py`) |

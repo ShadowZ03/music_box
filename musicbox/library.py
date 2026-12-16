@@ -67,6 +67,28 @@ def scan(music_dirs: list[str]) -> list[Album]:
     return albums
 
 
+def signature(music_dirs: list[str]) -> frozenset[tuple[str, int, int]]:
+    """Cheap fingerprint of the music folders: every audio and cover file's
+    path, size and modification time. Changes while a copy is still running."""
+    sig: set[tuple[str, int, int]] = set()
+    for root in music_dirs:
+        if not os.path.isdir(root):
+            continue
+        for folder, dirs, names in os.walk(root, followlinks=True):
+            dirs[:] = [d for d in dirs if not d.startswith(".")]
+            for n in names:
+                ext = os.path.splitext(n)[1].lower()
+                if n.startswith(".") or (ext not in AUDIO_EXTS and ext not in IMAGE_EXTS):
+                    continue
+                path = os.path.join(folder, n)
+                try:
+                    st = os.stat(path)
+                except OSError:
+                    continue
+                sig.add((path, st.st_size, st.st_mtime_ns))
+    return frozenset(sig)
+
+
 def embedded_cover(track: str) -> bytes | None:
     """Album art stored inside the audio file, if any."""
     try:
