@@ -171,6 +171,18 @@ def icon_grid(s, r: pygame.Rect, c) -> None:
             pygame.draw.rect(s, c, sq, border_radius=3)
 
 
+def icon_list(s, r: pygame.Rect, c) -> None:
+    w, x0 = r.w * 0.5, r.centerx - r.w * 0.25
+    for dy in (-0.2, 0, 0.2):
+        y = r.centery + dy * r.h
+        pygame.draw.circle(s, c, (x0, y), 3)
+        pygame.draw.line(s, c, (x0 + 8, y), (x0 + w, y), 4)
+
+
+def icon_back(s, r: pygame.Rect, c) -> None:
+    icon_arrow(s, r.inflate(-r.w // 4, -r.h // 4), c, False)
+
+
 def icon_gear(s, r: pygame.Rect, c) -> None:
     cx, cy, rad = r.centerx, r.centery, r.w * 0.22
     for i in range(8):
@@ -414,7 +426,13 @@ class LibraryScreen(Screen):
             r, c = divmod(i, self.COLS)
             rect = pygame.Rect(x0 + c * (tile + gap), y0 + r * (tile + 34 + 8), tile, tile + 34)
             self.buttons.append(
-                Button(rect, lambda a=album: app.play_album(a), self._tile(album, tile))
+                Button(
+                    rect,
+                    app.show_all_songs
+                    if album.path == "<all>"
+                    else (lambda a=album: app.play_album(a)),
+                    self._tile(album, tile),
+                )
             )
 
     def _arrow(self, right: bool):
@@ -479,6 +497,9 @@ class NowPlayingScreen(Screen):
         ]
         if not p.queue:
             return
+        self.buttons.append(
+            Button(pygame.Rect(66, 6, 48, 48), app.show_queue, round_button(icon_list))
+        )
         cover = min(300, h - TOP_H - 100)
         self.cover_rect = pygame.Rect(36, TOP_H + 24, cover, cover)
         rx = self.cover_rect.right + 36
@@ -562,6 +583,120 @@ class NowPlayingScreen(Screen):
             hgt = vr.h * (0.35 + 0.65 * (i + 1) / steps)
             seg = pygame.Rect(vr.x + i * seg_w + 3, vr.bottom - hgt, seg_w - 6, hgt)
             pygame.draw.rect(s, ACCENT if on else PANEL, seg, border_radius=3)
+        self.draw_buttons(s, pressed)
+
+
+class SongListScreen(Screen):
+    """A page of song names; tap one to play it."""
+
+    ROWS = 6
+
+    def __init__(self, app: App) -> None:
+        super().__init__(app)
+        self.title = ""
+        self.tracks: list[str] = []
+        self.on_pick: Callable[[int], None] = lambda i: None
+        self.back: Screen | None = None
+        self.show_album = False
+        self.on_play_all: Callable[[], None] | None = None
+        self.page = 0
+
+    def open(
+        self,
+        title: str,
+        tracks: list[str],
+        on_pick: Callable[[int], None],
+        back: Screen,
+        show_album: bool = False,
+        on_play_all: Callable[[], None] | None = None,
+    ) -> None:
+        self.on_play_all = on_play_all
+        self.title, self.tracks, self.on_pick = title, list(tracks), on_pick
+        self.back, self.show_album = back, show_album
+        cur = self.app.player.current
+        self.page = self.tracks.index(cur) // self.ROWS if cur in self.tracks else 0
+
+    def pages(self) -> int:
+        return max(1, math.ceil(len(self.tracks) / self.ROWS))
+
+    def go_back(self) -> None:
+        self.app.current = self.back or self.app.library_screen
+
+    def layout(self) -> None:
+        w, h = self.app.size
+        back_icon = icon_grid if self.back is self.app.library_screen else icon_back
+        self.buttons = [Button(pygame.Rect(8, 6, 48, 48), self.go_back, round_button(back_icon))]
+        if self.on_play_all:
+            self.buttons.append(
+                Button(
+                    pygame.Rect(66, 8, 150, 44),
+                    self.on_play_all,
+                    pill_button("Play all", ACCENT, BG, 30),
+                )
+            )
+        arrow_w = 56
+        if self.pages() > 1:
+            for right in (False, True):
+                x = w - arrow_w if right else 0
+                self.buttons.append(
+                    Button(
+                        pygame.Rect(x, TOP_H, arrow_w, h - TOP_H),
+                        lambda r=right: self.swipe(-1 if r else 1),
+                        self._arrow(right),
+                    )
+                )
+        row_h = (h - TOP_H - 16) // self.ROWS
+        start = self.page * self.ROWS
+        for i, track in enumerate(self.tracks[start : start + self.ROWS]):
+            rect = pygame.Rect(arrow_w + 4, TOP_H + 8 + i * row_h, w - 2 * arrow_w - 8, row_h - 8)
+            self.buttons.append(
+                Button(rect, lambda n=start + i: self.on_pick(n), self._row(start + i, track))
+            )
+
+    def _arrow(self, right: bool):
+        def draw(s, r, pressed):
+            icon_arrow(
+                s, pygame.Rect(r.x, r.centery - 40, r.w, 80), ACCENT if pressed else DIM, right
+            )
+
+        return draw
+
+    def _row(self, n: int, track: str):
+        def draw(s: pygame.Surface, r: pygame.Rect, pressed: bool) -> None:
+            playing = track == self.app.player.current
+            pygame.draw.rect(s, PANEL_HI if pressed else PANEL, r, border_radius=12)
+            if playing:
+                pygame.draw.rect(s, ACCENT, r, 4, border_radius=12)
+            color = ACCENT if playing else TEXT
+            blit_text(s, str(n + 1), 26, DIM, (r.x + 50, r.centery), "midright")
+            text_w = r.w - 80
+            if self.show_album:
+                album = os.path.basename(os.path.dirname(track))
+                text_w = int(r.w * 0.62)
+                blit_text(
+                    s,
+                    fit(album, 24, r.w - text_w - 90),
+                    24,
+                    DIM,
+                    (r.right - 16, r.centery),
+                    "midright",
+                )
+            blit_text(
+                s, fit(track_title(track), 34, text_w), 34, color, (r.x + 64, r.centery), "midleft"
+            )
+
+        return draw
+
+    def swipe(self, dx: int) -> None:
+        self.page = (self.page + (1 if dx < 0 else -1)) % self.pages()
+        self.layout()
+
+    def draw(self, s: pygame.Surface, pressed: Button | None) -> None:
+        s.fill(BG)
+        title = self.title
+        if self.pages() > 1:
+            title += f"  {self.page + 1}/{self.pages()}"
+        self.draw_top_bar(s, title)
         self.draw_buttons(s, pressed)
 
 

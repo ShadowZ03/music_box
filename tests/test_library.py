@@ -48,3 +48,19 @@ def test_signature_sees_new_and_growing_files(tmp_path):
     (tmp_path / "B" / "1.mp3").write_bytes(b"more data")  # a copy still running
     assert library.signature([str(tmp_path)]) != second
     assert library.signature([str(tmp_path / "missing")]) == frozenset()
+
+
+def test_m3u_playlists(tmp_path):
+    touch(tmp_path / "Bedtime" / "01 - Moon.mp3")
+    touch(tmp_path / "Dance" / "Jump.ogg")
+    (tmp_path / "Favourites.m3u").write_text(
+        "#EXTM3U\n# comment\nDance/Jump.ogg\nBedtime\\01 - Moon.mp3\nmissing.mp3\n"
+    )
+    touch(tmp_path / "Favourites.png")
+    (tmp_path / "Empty.m3u8").write_text("nothing.mp3\n")
+
+    albums = library.scan([str(tmp_path)])
+    assert [a.name for a in albums] == ["Bedtime", "Dance", "Favourites"]
+    fav = albums[2]
+    assert fav.playlist and fav.cover and fav.cover.endswith("Favourites.png")
+    assert [library.track_title(t) for t in fav.tracks] == ["Jump", "Moon"]
