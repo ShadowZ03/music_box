@@ -141,6 +141,20 @@ Music/
     ...
 ```
 
+**Each folder is one tile** on the screen, so more folders = more choices. Tap a tile
+to play it. Tap **All songs** to see every song on the box and pick one (or **Play all**).
+While playing, the list button (top left) shows the songs in the current album.
+
+**Playlists** (optional): to mix songs from different folders without copying them,
+put an `.m3u` file in `~/Music`. Its name becomes the tile name; list one song per line,
+relative to the file. A picture with the same name (`Favourites.jpg`) becomes its cover.
+
+```
+# Music/Favourites.m3u
+Dance Party/03 - Shake It.mp3
+Bedtime Songs/01 - Twinkle Twinkle.mp3
+```
+
 MP3, OGG, FLAC and WAV are supported. To copy music, use **SFTP** with WinSCP or
 FileZilla (host = the Pi's address, your Pi username and password). This only needs
 your home Wi-Fi, not the internet. **No reboot needed:** the box checks its music

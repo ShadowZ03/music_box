@@ -31,6 +31,7 @@ from musicbox.ui import (
     NowPlayingScreen,
     Screen,
     SettingsScreen,
+    SongListScreen,
     blit_text,
     font,
 )
@@ -119,6 +120,7 @@ class App:
         self.library_screen = LibraryScreen(self)
         self.now_playing = NowPlayingScreen(self)
         self.settings = SettingsScreen(self)
+        self.song_list = SongListScreen(self)
         self.current: Screen = self.now_playing if self.player.queue else self.library_screen
         self.library_screen.show_album_page(self.player.album)
 
@@ -137,9 +139,12 @@ class App:
     # ------------------------------------------------------------ library
     def scan_library(self) -> None:
         self.albums = library.scan(self.cfg.music_dirs)
+        self.all_songs = sorted(
+            {t for a in self.albums if not a.playlist for t in a.tracks},
+            key=lambda t: library.natural_key(library.track_title(t)),
+        )
         if len(self.albums) > 1:
-            every = [t for a in self.albums for t in a.tracks]
-            self.albums.insert(0, Album(ALL_SONGS, "<all>", every))
+            self.albums.insert(0, Album(ALL_SONGS, "<all>", self.all_songs))
         log.info("Found %d albums", len(self.albums))
 
     def album_for(self, name: str) -> Album | None:
@@ -165,6 +170,33 @@ class App:
 
     def show_now_playing(self) -> None:
         self.current = self.now_playing
+
+    def show_all_songs(self) -> None:
+        songs = self.all_songs
+
+        def pick(i: int) -> None:
+            self.player.set_queue(songs, i, ALL_SONGS)
+            self.current = self.now_playing
+            self.save()
+
+        def play_all() -> None:
+            all_album = self.album_for(ALL_SONGS) or Album(ALL_SONGS, "<all>", songs)
+            self.play_album(all_album)
+
+        self.song_list.open(
+            ALL_SONGS, songs, pick, self.library_screen, show_album=True, on_play_all=play_all
+        )
+        self.current = self.song_list
+
+    def show_queue(self) -> None:
+        def pick(i: int) -> None:
+            self.player.jump_to(i)
+            self.current = self.now_playing
+            self.save()
+
+        p = self.player
+        self.song_list.open(p.album or "Songs", p.queue, pick, self.now_playing)
+        self.current = self.song_list
 
     def open_settings(self) -> None:
         self.current = self.settings

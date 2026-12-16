@@ -123,6 +123,13 @@ class Player:
             self.pos = first
         self.order = order
 
+    def jump_to(self, index: int) -> None:
+        """Play queue[index] now, keeping the queue."""
+        if not self.queue:
+            return
+        self._build_order(first=index)
+        self.play_current(0.0)
+
     def set_shuffle(self, on: bool) -> None:
         if on == self.shuffle:
             return

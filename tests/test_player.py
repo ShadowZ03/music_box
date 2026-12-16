@@ -158,3 +158,12 @@ def test_restore_ignores_missing_files():
     p, b, _ = make()
     p.restore({"queue": ["/nope.mp3"], "order": [0], "volume_step": 2})
     assert p.queue == [] and p.volume_step == 2
+
+
+def test_jump_to_keeps_queue():
+    p = Player(FakeBackend())
+    p.set_queue(["a", "b", "c"], 0, "X")
+    p.jump_to(2)
+    assert p.current == "c" and p.queue == ["a", "b", "c"]
+    p.next()
+    assert p.current == "a"  # repeats
