@@ -99,6 +99,9 @@ class App:
 
         self.covers = Covers(Path.home() / ".cache" / "musicbox" / "covers")
         self.albums: list[Album] = []
+        self._lib_sig = library.signature(cfg.music_dirs)
+        self._pending_sig: frozenset | None = None
+        self._next_lib_check = time.monotonic() + cfg.auto_rescan_s
         self.scan_library()
 
         saved = state.load(cfg.state_file)
@@ -185,10 +188,39 @@ class App:
         self.save()
 
     def rescan(self) -> None:
+        self._lib_sig = library.signature(self.cfg.music_dirs)
+        self._pending_sig = None
         self.scan_library()
         self.covers.mem.clear()
         self.library_screen.page = 0
         self.toast(f"Found {len(self.albums)} albums")
+
+    def check_library(self) -> None:
+        """Rescan by itself when the music folders change, once a copy has
+        finished (the folders look the same on two checks in a row)."""
+        every = self.cfg.auto_rescan_s
+        now = time.monotonic()
+        if every <= 0 or now < self._next_lib_check:
+            return
+        self._next_lib_check = now + every
+        sig = library.signature(self.cfg.music_dirs)
+        if sig == self._lib_sig:
+            self._pending_sig = None
+            return
+        if sig != self._pending_sig:
+            self._pending_sig = sig  # still changing, or just changed: wait one more check
+            return
+        before = {a.path for a in self.albums if a.path != "<all>"}
+        self._lib_sig = sig
+        self._pending_sig = None
+        self.scan_library()
+        self.covers.mem.clear()
+        pages = self.library_screen.pages()
+        self.library_screen.page = min(self.library_screen.page, pages - 1)
+        new = len({a.path for a in self.albums if a.path != "<all>"} - before)
+        log.info("Music folders changed: %d albums (%d new)", len(self.albums), new)
+        if new:
+            self.toast("New music!" if new == 1 else f"{new} new albums!")
 
     def alarm_changed(self) -> None:
         if self.alarm.enabled:
@@ -371,6 +403,7 @@ class App:
                 self.check_hold()
                 self.player.tick()
                 self.poll_battery()
+                self.check_library()
 
                 now = time.monotonic()
                 if now - self._last_alarm_check > 5:

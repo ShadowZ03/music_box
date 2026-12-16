@@ -30,3 +30,21 @@ def test_track_title():
     assert library.track_title("/m/1999.mp3") == "1999"
     assert library.track_title("/m/7 Rings.mp3") == "7 Rings"
     assert library.track_title("/m/05 Intro.mp3") == "Intro"
+
+
+def test_signature_sees_new_and_growing_files(tmp_path):
+    touch(tmp_path / "A" / "1.mp3")
+    touch(tmp_path / "A" / "notes.txt")
+    first = library.signature([str(tmp_path)])
+    assert first == library.signature([str(tmp_path)])
+
+    (tmp_path / "A" / "notes.txt").write_text("ignored")
+    assert library.signature([str(tmp_path)]) == first
+
+    touch(tmp_path / "B" / "1.mp3")
+    second = library.signature([str(tmp_path)])
+    assert second != first
+
+    (tmp_path / "B" / "1.mp3").write_bytes(b"more data")  # a copy still running
+    assert library.signature([str(tmp_path)]) != second
+    assert library.signature([str(tmp_path / "missing")]) == frozenset()

@@ -2,10 +2,15 @@
 Description=Music Box
 After=sound.target pisugar-server.service
 Wants=pisugar-server.service
+# Take over from the boot splash before it would clear the screen.
+Before=plymouth-quit.service plymouth-quit-wait.service
 
 [Service]
 User=@USER@
 WorkingDirectory=@REPO@
+# Leave the splash picture on screen until the app draws. "+" runs it as root;
+# "-" means it is fine without Plymouth.
+ExecStartPre=-+/usr/bin/plymouth quit --retain-splash
 ExecStart=/usr/bin/python3 -m musicbox
 # Draw straight to the framebuffer; SDL's evdev driver delivers touch events.
 # (To use the GPU instead: SDL_VIDEODRIVER=kmsdrm and drop MUSICBOX_FRAMEBUFFER.)

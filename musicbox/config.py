@@ -37,6 +37,10 @@ class Config:
     screen_off_cmd: str = ""
     screen_on_cmd: str = ""
 
+    # Pick up music copied in while running: check the folders this often
+    # (seconds; 0 = only the "Rescan music" button).
+    auto_rescan_s: int = 15
+
     # Playback
     autoplay_on_boot: bool = False
     repeat_queue: bool = True

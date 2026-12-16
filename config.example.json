@@ -10,5 +10,6 @@
   "autoplay_on_boot": false,
   "repeat_queue": true,
   "alarm_ramp_s": 30,
-  "parent_hold_s": 2.0
+  "parent_hold_s": 2.0,
+  "auto_rescan_s": 15
 }
