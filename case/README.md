@@ -57,7 +57,7 @@ middle-column slices `cab_2_2` … `cab_2_4` look almost the same as `cab_3_2` �
 | M2.5 screws or PiSugar's own standoffs | 4 | Pi + PiSugar stack onto the back panel |
 | Speaker grille cloth, ~140 × 140 mm | 1 | Glued behind the gold grille. **Needed:** the front wall behind the grille is open |
 | Panel-mount USB-C extension (short) | 1 | Charging port on the back |
-| KY-040 rotary encoder (7 mm thread) | 1–2 | Right knob = volume. Left knob: a second encoder, a 7 mm push button, or just decoration |
+| EC11 rotary encoder (7 mm thread) | 2 | Right knob = volume, left knob = power (push only). Wiring in the main README |
 
 All M3 screws thread straight into the printed posts (2.6 mm pilot holes). For
 stronger threads, widen the holes for heat-set inserts (`screw_pilot`).
@@ -100,9 +100,3 @@ the top of the file. Set `part = "assembly"` or `"exploded"` to preview. Then ru
 
 It writes print-ready STLs to `stl/`. Where the cuts go is set by `xcuts` and
 `ycuts`; after changing them, re-check the print times.
-
-## Still to decide
-
-- **Left knob:** power. Wiring a panel button to the PiSugar's power button needs
-  checking on the real board. Until then the left knob can be decoration.
-- **Volume knob:** a KY-040 encoder needs a few lines of code in the app (not done yet).

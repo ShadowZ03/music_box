@@ -17,6 +17,7 @@ import pygame
 from musicbox import config, library, state
 from musicbox.alarm import Alarm
 from musicbox.fbdev import Framebuffer
+from musicbox.knob import VolumeKnob
 from musicbox.library import Album
 from musicbox.pisugar import PiSugar
 from musicbox.player import Backend, Player, PygameBackend
@@ -116,6 +117,7 @@ class App:
         )
         self.player.restore(saved.get("player", {}), autoplay=cfg.autoplay_on_boot)
         self._durations: dict[str, float | None] = {}
+        self.knob = VolumeKnob(cfg.knob_pin_a, cfg.knob_pin_b) if cfg.volume_knob else None
 
         self.library_screen = LibraryScreen(self)
         self.now_playing = NowPlayingScreen(self)
@@ -253,6 +255,17 @@ class App:
         log.info("Music folders changed: %d albums (%d new)", len(self.albums), new)
         if new:
             self.toast("New music!" if new == 1 else f"{new} new albums!")
+
+    def check_knob(self) -> None:
+        """Apply volume-knob clicks. The knob and the screen's -/+ change the
+        same volume, so whichever was used last wins."""
+        clicks = self.knob.take() if self.knob else 0
+        if not clicks:
+            return
+        p = self.player
+        p.set_volume_step(p.volume_step + clicks)
+        if not self.blanked and self.current is not self.now_playing:
+            self.toast(f"Volume {p.volume_step}/{p.volume_steps}", 1.0)
 
     def alarm_changed(self) -> None:
         if self.alarm.enabled:
@@ -433,6 +446,7 @@ class App:
                 for e in events:
                     self.handle(e)
                 self.check_hold()
+                self.check_knob()
                 self.player.tick()
                 self.poll_battery()
                 self.check_library()
@@ -463,6 +477,8 @@ class App:
                 clock.tick(30 if not self.blanked else 5)
         finally:
             self.save()
+            if self.knob:
+                self.knob.close()
             if self.fb:
                 self.fb.close()
             pygame.quit()

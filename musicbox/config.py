@@ -25,6 +25,12 @@ class Config:
     volume_steps: int = 10
     start_volume_step: int = 5
 
+    # Volume knob: EC11 rotary encoder pins (BCM numbers). Swap them if the knob
+    # turns the wrong way. Set volume_knob to false if no knob is fitted.
+    volume_knob: bool = True
+    knob_pin_a: int = 17
+    knob_pin_b: int = 27
+
     # Display
     width: int = 800
     height: int = 480

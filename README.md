@@ -54,6 +54,26 @@ through the PiSugar's USB-C port. The box keeps playing while charging.
 > H2L (DEMP) = L, H3L (XSMT) = H, H4L (FMT) = L**. If XSMT isn't set to H, there is
 > **no sound**. Some boards ship with them unsoldered.
 
+**Knobs (two EC11 encoders)**
+
+The **right knob is volume**: turning it changes the same volume as the screen's
+−/+ buttons, so whichever was used last wins. Its push switch isn't used.
+
+| Right EC11 pin | Pi pin |
+|---|---|
+| C (middle of the 3 pins) | GND (pin 9) |
+| A | GPIO17 (pin 11) |
+| B | GPIO27 (pin 13) |
+
+No resistors needed. If louder/quieter is backwards, swap the A and B wires (or swap
+`knob_pin_a` / `knob_pin_b` in the config).
+
+The **left knob is power**, wired to the PiSugar, not the Pi. Solder its two
+**push-switch** pins (the 2-pin side) to the two contacts of the PiSugar's power
+button, alongside the button. Push = on, hold = shut down (set the long press to
+shut down in the PiSugar web page, see setup step 3 below). Turning it does nothing; leave
+its 3-pin side unconnected. Check the button contacts with a multimeter first.
+
 **DAC → headphone jack → amp**
 
 | From | To |
@@ -173,6 +193,7 @@ sudo systemctl restart musicbox
 |---|---|---|
 | `max_volume` | 0.7 | **Kid-safe cap.** Lower it if the speakers are too loud at the top step |
 | `volume_steps` / `start_volume_step` | 10 / 5 | Volume bar size and starting step |
+| `volume_knob`, `knob_pin_a` / `knob_pin_b` | true, 17 / 27 | Volume knob on/off and its GPIO pins |
 | `screen_timeout_s` | 60 | Blank the screen after this many idle seconds (0 = never) |
 | `screen_off_cmd` / `screen_on_cmd` | "" | Optional commands to switch the backlight, if your screen supports it |
 | `autoplay_on_boot` | false | Start playing right after power-on, instead of waiting for a tap on play |
