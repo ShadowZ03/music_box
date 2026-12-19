@@ -2,8 +2,9 @@
 
 import os
 
-W, H = 1500, 1040
+W, H = 1500, 1150
 RED, BLK, BLUE, GRN, YEL, PUR = "#d62828", "#222", "#1f6fd1", "#2a9d4b", "#e0a800", "#8e44ad"
+TEAL = "#12a4a4"
 AUD_L, AUD_R, AUD_G, SPK, CABLE = "#ffffff", "#e63946", "#555", "#f08c00", "#888"
 out = []
 a = out.append
@@ -59,7 +60,7 @@ a(
 )
 
 # ---- Raspberry Pi Zero 2 W
-box(60, 120, 360, 480, "Raspberry Pi Zero 2 W", "40-pin header (pins used)")
+box(60, 120, 360, 560, "Raspberry Pi Zero 2 W", "40-pin header (pins used)")
 pi_pins = [
     (210, "Pin 4 · 5V"),
     (250, "Pin 6 · GND"),
@@ -68,11 +69,14 @@ pi_pins = [
     (370, "Pin 40 · GPIO21"),
     (450, "Pin 2 · 5V"),
     (490, "Pin 9 · GND"),
+    (530, "Pin 11 · GPIO17"),
+    (570, "Pin 14 · GND"),
+    (610, "Pin 13 · GPIO27"),
 ]
 for y, lab in pi_pins:
     pin(420, y, lab, "L")
 a(
-    '<rect x="80" y="400" width="175" height="135" rx="10" fill="#3d3d3d" stroke="#ffd166" stroke-width="2" stroke-dasharray="8 6"/>'
+    '<rect x="80" y="400" width="175" height="160" rx="10" fill="#3d3d3d" stroke="#ffd166" stroke-width="2" stroke-dasharray="8 6"/>'
 )
 for i, t in enumerate(
     [
@@ -81,25 +85,26 @@ for i, t in enumerate(
         "spring pins = no wires",
         "USB-C: charge",
         "button: on / off",
+        "(+ left knob)",
     ]
 ):
     bold = ' font-weight="bold"' if i == 0 else ""
     a(f'<text x="167" y="{424 + i * 22}" class="s" text-anchor="middle"{bold}>{t}</text>')
 for x, lab in [(150, "mini-HDMI"), (270, "USB (data)"), (370, "PWR IN")]:
-    a(f'<rect x="{x - 30}" y="592" width="60" height="16" rx="4" fill="#aaa" stroke="#111"/>')
-    a(f'<text x="{x}" y="584" class="s" text-anchor="middle">{lab}</text>')
-a('<text x="370" y="628" class="w" text-anchor="middle">(not used)</text>')
+    a(f'<rect x="{x - 30}" y="672" width="60" height="16" rx="4" fill="#aaa" stroke="#111"/>')
+    a(f'<text x="{x}" y="664" class="s" text-anchor="middle">{lab}</text>')
+a('<text x="370" y="708" class="w" text-anchor="middle">(not used)</text>')
 
 # ---- Screen
-box(60, 690, 360, 190, '5" 800×480 Touch Screen', "HDMI picture + USB touch", fill="#264653")
+box(60, 770, 360, 190, '5" 800×480 Touch Screen', "HDMI picture + USB touch", fill="#264653")
 for x in (150, 270):
-    a(f'<rect x="{x - 30}" y="682" width="60" height="16" rx="4" fill="#aaa" stroke="#111"/>')
-wire("M150,608 V682", CABLE, 12)
-wire("M270,608 V682", CABLE, 12)
-a('<text x="162" y="645" class="n" font-weight="bold">mini-HDMI→HDMI</text>')
-a('<text x="282" y="668" class="n" font-weight="bold">micro-USB</text>')
+    a(f'<rect x="{x - 30}" y="762" width="60" height="16" rx="4" fill="#aaa" stroke="#111"/>')
+wire("M150,688 V762", CABLE, 12)
+wire("M270,688 V762", CABLE, 12)
+a('<text x="162" y="725" class="n" font-weight="bold">mini-HDMI→HDMI</text>')
+a('<text x="282" y="748" class="n" font-weight="bold">micro-USB</text>')
 a(
-    '<text x="240" y="905" class="w" text-anchor="middle">The USB cable carries touch and powers the screen.</text>'
+    '<text x="240" y="985" class="w" text-anchor="middle">The USB cable carries touch and powers the screen.</text>'
 )
 
 # ---- DAC
@@ -160,6 +165,33 @@ a('<text x="920" y="912" class="n" font-weight="bold">+</text>')
 a('<text x="820" y="968" class="n">470–1000 µF capacitor (+ to 5V), close to the amp</text>')
 
 
+# ---- Knobs (EC11 encoders)
+box(640, 600, 240, 170, "Right knob: volume", "EC11 encoder", fill="#6a4c93")
+for y, lab in [(650, "A"), (690, "C (middle)"), (730, "B")]:
+    pin(640, y, lab, "R")
+a('<text x="760" y="758" class="s" text-anchor="middle">push switch: not connected</text>')
+
+
+def hop_path(y, end_x, drop_x, to_y):
+    # hops over the amp power wires running down at x = 540 and 560
+    return f"M426,{y} H530 a10,10 0 0 1 20,0 a10,10 0 0 1 20,0 H{drop_x} V{to_y} H634"
+
+
+wire(hop_path(530, 640, 604, 650), PUR)
+wire(hop_path(570, 640, 592, 690), BLK)
+wire(hop_path(610, 640, 580, 730), TEAL)
+
+box(600, 785, 300, 100, "Left knob: power", fill="#6a4c93")
+for i, t in enumerate(
+    [
+        "2 push-switch pins → the 2 contacts",
+        "of the PiSugar power button",
+        "push = on · hold = off · turn = nothing",
+    ]
+):
+    a(f'<text x="750" y="{836 + i * 18}" class="s" text-anchor="middle">{t}</text>')
+
+
 # ---- Speakers
 def speaker(x, y, label):
     a(f'<rect x="{x}" y="{y}" width="22" height="40" fill="#333" stroke="#111"/>')
@@ -177,7 +209,7 @@ a('<text x="1250" y="905" class="w">⚠ Never connect a speaker wire</text>')
 a('<text x="1250" y="923" class="w">to GND or to the other speaker.</text>')
 
 # ---- Legend
-lx, ly = 40, 985
+lx, ly = 40, 1065
 items = [
     (RED, "5V"),
     (BLK, "Ground"),
@@ -188,6 +220,8 @@ items = [
     (AUD_R, "Right audio"),
     (AUD_G, "Audio ground"),
     (SPK, "Speaker"),
+    (PUR, "Knob A"),
+    (TEAL, "Knob B"),
 ]
 a(f'<text x="{lx}" y="{ly - 10}" class="n" font-weight="bold">Wire colours (suggested)</text>')
 for i, (c, lab) in enumerate(items):

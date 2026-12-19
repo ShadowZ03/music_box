@@ -61,7 +61,7 @@ The **right knob is volume**: turning it changes the same volume as the screen's
 
 | Right EC11 pin | Pi pin |
 |---|---|
-| C (middle of the 3 pins) | GND (pin 9) |
+| C (middle of the 3 pins) | GND (pin 14) |
 | A | GPIO17 (pin 11) |
 | B | GPIO27 (pin 13) |
 
