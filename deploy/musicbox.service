@@ -16,7 +16,7 @@ ExecStart=/usr/bin/python3 -m musicbox
 # (To use the GPU instead: SDL_VIDEODRIVER=kmsdrm and drop MUSICBOX_FRAMEBUFFER.)
 Environment=SDL_VIDEODRIVER=evdev
 Environment=MUSICBOX_FRAMEBUFFER=/dev/fb0
-SupplementaryGroups=video render input audio tty
+SupplementaryGroups=video render input audio tty gpio
 # Lets the app switch the text console to graphics mode so it doesn't draw over us.
 AmbientCapabilities=CAP_SYS_TTY_CONFIG
 Restart=always
